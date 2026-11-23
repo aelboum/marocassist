@@ -227,5 +227,5 @@ Status per decision after the owner's decision of 2026-11-20.
   critical path to useful content.
 
 Update 2026-11-22: the design is implemented on branch `phase-3` (PR #3,
-not merged); see the [Phase 3 report](PHASE3_REPORT.md). Corrections C-2 to
+merged into `main` on 2026-11-23 as `48cea54`); see the [Phase 3 report](PHASE3_REPORT.md). Corrections C-2 to
 C-4 were applied to `DATA_ARCHITECTURE.md` and `AI_ARCHITECTURE.md` in WP I.

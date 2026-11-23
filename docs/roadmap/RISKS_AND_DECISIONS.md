@@ -67,6 +67,9 @@ Scale: likelihood (L) / impact (I): Low, Medium, High.
 | U-9 | Not assigned; intentionally left unused | — | — |
 | U-10 | OIDC back-channel logout (future work in the U-4 proposal) | Later | Low |
 | U-11 | "Log out everywhere": user-initiated ending of the user's other sessions ([§3.1](#31-u-11-log-out-everywhere-design-proposal)) | Before public launch (with U-4) | Medium |
+| U-12 | Tenant AI destination grants by alias, or a governed system caller for `saas_os.inference.settings` ([Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) G-2, G-4) | Phase 4 (not blocking) | Medium |
+| U-13 | Operator commands to set and confirm model prices (`budget_pricing_unavailable` after 24 h; R-10) | Before production budgets (P4-D5) | High |
+| U-14 | Public test adapter or helper for `run_inference` in product tests (G-1) | Phase 4 (not blocking) | Low |
 
 **Final numbering (owner decision 2026-11-20):**
 

@@ -2,10 +2,10 @@
 
 Date: 2026-11-22.
 
-**Status:** work packages A–I are complete on branch `phase-3`, which is
-open as [PR #3](https://github.com/aelboum/marocassist/pull/3) against
-`main` and **not merged**. GitHub Actions CI is green on the pushed
-commits (§7). Nothing has been released or deployed. The repository stays
+**Status:** work packages A–I are complete. They were merged into `main`
+through [PR #3](https://github.com/aelboum/marocassist/pull/3) on
+2026-11-23 (merge commit `48cea54`). GitHub Actions CI is green on the
+pushed commits (§7) and on `main` after the merge. Nothing has been released or deployed. The repository stays
 PUBLIC, by owner decision, until MarocAssist is finished.
 
 **Content:** fixture content only. Real content stays blocked until the
@@ -249,4 +249,5 @@ Other open items:
   loosen them without a red-team test.
 - **Keep the golden set growing with the content.** Add every user report
   that turns out to be a search miss as a golden question.
-- **Merge PR #3 before Phase 4 branches,** with owner permission.
+- **Merge PR #3 before Phase 4 branches,** with owner permission. Done
+  on 2026-11-23 (`48cea54`).
