@@ -352,8 +352,8 @@ See the [implementation plan](PHASE4_IMPLEMENTATION_PLAN.md) §4.
 | C-10 | `DATA_ARCHITECTURE.md` names the tables `conversations`, `messages`, `citations`. | Use the `assistant_` names in §5.4. |
 | C-11 | Phase 0 assumed a tenant AI enablement could happen "at onboarding" without saying who calls it. Settings need a user or service-account caller with `ai.policy:manage`. | §5.6 and P4-D2. |
 
-These are applied when the design is approved, in the first Phase 4 docs
-commit.
+Applied on 2026-12-09 in the first Phase 4 implementation commit
+(work package A) to `AI_ARCHITECTURE.md` and `DATA_ARCHITECTURE.md`.
 
 ## 12. Verdict
 

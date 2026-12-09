@@ -62,9 +62,9 @@ erDiagram
 - `profiles(tenant_id, display_name, preferred_language, residence_country, consulate_id, birth_date_enc nullable, nationality_flags)`
 - `identity_numbers(tenant_id, kind{cnie,passport}, value_enc, last4, expires_on)` — only if a feature needs it; not in MVP
 - `consents(tenant_id, purpose, version, granted, granted_at, source{web,extension})`
-- `conversations(tenant_id, id, channel{web,copilot}, title, created_at, last_activity_at)`
-- `messages(tenant_id, id, conversation_id, role, text, language, template_version, inference_ref, created_at)`
-- `citations(tenant_id, message_id, chunk_id, source_id, label)`
+- `assistant_conversations`, `assistant_messages`, `assistant_message_citations`:
+  the Phase 0 names `conversations`, `messages`, `citations` are replaced
+  (correction C-10); columns in the [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §5.4
 - `extension_devices(tenant_id, id, service_account_id, label, created_by_user_id, last_seen_at, revoked_at)`
 - `copilot_sessions(tenant_id, id, device_id, site, started_at, ended_at)`
 - `page_contexts(tenant_id, id, session_id, page_id, rules_version, snapshot jsonb (sanitised), created_at)`

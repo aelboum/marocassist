@@ -40,7 +40,7 @@ reporting in the platform, where they are already tested.
 
 ## 2. Use cases (registered at start-up)
 
-| Use case | Purpose | Max classification | Input | Alias |
+| Use case | Purpose | Max classification | Input | Alias used by the product |
 |---|---|---|---|---|
 | `marocassist.assistant.answer` | Grounded Q&A in the web assistant | `tenant_data` | Question, conversation history, retrieved sources | `ma-chat` |
 | `marocassist.copilot.explain` | Explain current step / answer page question | `tenant_data` | Sanitised snapshot, guidance, question | `ma-chat` |
@@ -48,6 +48,9 @@ reporting in the platform, where they are already tested.
 | `marocassist.copilot.error_explain` | Explain validation errors | `tenant_data` | Field labels, error texts, guidance | `ma-fast` |
 | `marocassist.documents.check` (Phase 7) | Explain completeness gaps from structured OCR results | `sensitive` only if ever approved; default design sends **no document content** to an LLM | Structured checklist results | `ma-chat` |
 | `marocassist.knowledge.draft` (editorial) | Help editors draft NL summaries of official texts | `none` | Public official text | `ma-chat` |
+
+A SaaS-OS `UseCase` has no alias field: the alias is named on each request.
+The last column is the alias the product sends (correction C-7, [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §11).
 
 Rule: user identity numbers, document images, passwords, cookies and tokens
 are never placed in any request. `sensitive` is not granted for MVP use
@@ -73,7 +76,9 @@ flowchart TB
   by deterministic truncation in MVP (no LLM summarisation of personal data).
 - Answer language: user preference (NL default), FR/AR/EN supported.
 - Every answer stores: retrieved chunk ids, cited source ids, use case, alias,
-  SaaS-OS attempt correlation, prompt template version.
+  the SaaS-OS `request_id` and the product `client_request_id`, prompt
+  template version. `InferenceResult` returns no attempt id (correction C-6,
+  [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §11).
 
 ## 4. Grounding and citations
 
@@ -121,9 +126,13 @@ SaaS-OS has no embeddings API and no pgvector (VERIFIED). Recommended MVP:
 | Identity numbers, documents, birth dates, addresses | never sent | Blocked by redaction; canary tests |
 
 Provider choice must record (`ai-provider-data-handling`) residency `EU`,
-zero or bounded retention, and no training use; tenant defaults in onboarding
-set preferences to require these, so SaaS-OS refuses non-compliant
-destinations (VERIFIED mechanism: `preference_violations`).
+zero or bounded retention, and no training use. Tenant preferences require
+these, so SaaS-OS refuses non-compliant destinations (VERIFIED mechanism:
+`preference_violations`). They are set when the user turns on the
+`ai_assistant` consent, with the user's own caller (the owner role holds
+`ai.policy:manage`), not by onboarding on its own: SaaS-OS settings accept
+only a user or service-account caller (correction C-11, [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §5.6 and
+P4-D2).
 
 ## 7. Prompt-injection defence (page content is hostile)
 
@@ -177,6 +186,10 @@ real pages the DOM path cannot explain.
 
 ## 11. Failure handling
 
+Superseded by the mapping of all 18 public `Inference*Error` classes in the
+[Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §5.9 (correction C-8). The Phase 0 summary below is kept for
+history.
+
 | SaaS-OS error | User-facing behaviour |
 |---|---|
 | `InferencePolicyDeniedError` (`tenant_ai_held`, policy off) | "AI assistance is unavailable for your account" + catalogue fallback |
@@ -187,7 +200,13 @@ real pages the DOM path cannot explain.
 
 ## 12. Operator configuration (deployment checklist)
 
-Per SaaS-OS `docs/AI-PROVIDER-QUALIFICATION.md` D1–D14: credentials listed in
+Correction C-9 ([Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §11): `docs/AI-PROVIDER-QUALIFICATION.md` is not in
+the installed SaaS-OS package, and the pin has no operator command to set or
+confirm prices (upstream proposal U-13, risk R-10). The steps below follow
+the SaaS-OS source functions instead; the operator runbook is written in
+Phase 4 work package I.
+
+Credentials listed in
 `AI_PROVIDER_CREDENTIALS`, providers/models/aliases/destination policy
 created, prices confirmed (budgets refuse requests without a price confirmed
 in the last 24 h), `AI_INFERENCE_TOKEN_QUOTA_REQUIRED=true` and
