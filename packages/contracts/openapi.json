@@ -1,6 +1,36 @@
 {
   "components": {
     "schemas": {
+      "AIStatusOut": {
+        "description": "`state`: `on` (consent current and policy on), `off`,\n`consent_outdated` (an older consent text was accepted; the new one must\nbe accepted again) or `unavailable` (the deployment offers no AI).",
+        "properties": {
+          "consent_granted": {
+            "title": "Consent Granted",
+            "type": "boolean"
+          },
+          "consent_version": {
+            "title": "Consent Version",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "on",
+              "off",
+              "consent_outdated",
+              "unavailable"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "consent_granted",
+          "consent_version"
+        ],
+        "title": "AIStatusOut",
+        "type": "object"
+      },
       "AttributeOut": {
         "properties": {
           "also_sources": {
@@ -1892,6 +1922,65 @@
         ]
       }
     },
+    "/v1/tenants/{tenant_id}/assistant/ai/status": {
+      "get": {
+        "operationId": "get_ai_status_v1_tenants__tenant_id__assistant_ai_status_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ai Status",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
     "/v1/tenants/{tenant_id}/consents": {
       "get": {
         "operationId": "get_consents_v1_tenants__tenant_id__consents_get",
@@ -1966,7 +2055,8 @@
             "schema": {
               "enum": [
                 "privacy_notice",
-                "product_emails"
+                "product_emails",
+                "ai_assistant"
               ],
               "title": "Purpose",
               "type": "string"

@@ -16,14 +16,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from ai_platform import platform_operator
 from test_integration import _new_user, _workspace
 
 pytestmark = pytest.mark.integration
-
-ISSUER = "http://zitadel.localhost:8081"
-# A fixed identity, so a second run against the same database finds the
-# operator the first run enrolled (an identical bootstrap changes nothing).
-OPERATOR_SUBJECT = "test-platform-operator-phase-4"
 
 
 @pytest.fixture(scope="module")
@@ -85,23 +81,6 @@ def _make_pre_phase_4(tenant_id: uuid.UUID) -> None:
         engine.dispose()
 
 
-def _operator() -> uuid.UUID:
-    from saas_os.core.authority.caller import SystemAuthority, SystemCaller
-    from saas_os.core.platform_authority import (
-        OperatorIdentity,
-        PlatformPermission,
-        bootstrap_platform_owner,
-    )
-
-    result = bootstrap_platform_owner(
-        OperatorIdentity(issuer=ISSUER, subject=OPERATOR_SUBJECT),
-        [PlatformPermission.AUTHORITY_MANAGE, PlatformPermission.PERMISSION_GRANT_APPLY],
-        caller=SystemCaller(SystemAuthority.PLATFORM_BOOTSTRAP),
-        reason="Integration test operator for permission grant migrations",
-    )
-    return result.user_id
-
-
 def test_a_new_tenant_owner_holds_the_assistant_and_ai_permissions(client: TestClient) -> None:
     _user, headers = _new_user()
     tenant = uuid.UUID(_workspace(client, headers))
@@ -126,7 +105,7 @@ def test_grant_migration_0003_upgrades_a_tenant_provisioned_before_phase_4(
     _make_pre_phase_4(tenant)
     assert not set(_phase_4_pairs()) & _owner_holds(tenant)
 
-    operator = UserCaller(_operator())
+    operator = UserCaller(platform_operator())
 
     def run() -> object:
         return apply_permission_grant_migrations(
@@ -150,3 +129,277 @@ def test_grant_migration_0003_upgrades_a_tenant_provisioned_before_phase_4(
     (again,) = run().tenants  # type: ignore[attr-defined]
     assert again.migrations_already_applied == len(PERMISSION_GRANT_MIGRATIONS)
     assert again.grants_added == 0
+
+
+# --- Work package B: AI consent and enablement ----------------------------------------
+#
+# Against the real SaaS-OS settings and the real `run_inference`: AI must be
+# off until the user consents, and off again after withdrawal or after any
+# failure part way through turning it on.
+
+AI_VERSION = "2026-12-draft"
+
+
+@pytest.fixture
+def ai_allowed(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[str, tuple[str, ...]]]:
+    """The test catalogue exists and its first model is allow-listed."""
+    from ai_platform import ai_catalogue
+    from marocassist import config
+
+    provider, models = ai_catalogue()
+    monkeypatch.setenv("MAROCASSIST_AI_DESTINATIONS", f"{provider}/{models[0]}")
+    config.get_ai_settings.cache_clear()
+    yield provider, models
+    config.get_ai_settings.cache_clear()
+
+
+def _onboarded(client: TestClient) -> tuple[uuid.UUID, uuid.UUID, dict[str, str]]:
+    from test_accounts_integration import _onboarded_user
+
+    user_id, tenant, headers = _onboarded_user(client)
+    return user_id, uuid.UUID(tenant), headers
+
+
+def _policy(user_id: uuid.UUID, tenant_id: uuid.UUID) -> object:
+    from saas_os.core.authority.caller import UserCaller
+    from saas_os.inference.settings import read_tenant_ai_policy
+
+    return read_tenant_ai_policy(tenant_id, caller=UserCaller(user_id))
+
+
+def _ai_consent(client: TestClient, tenant: uuid.UUID, headers: dict[str, str], granted: bool):  # type: ignore[no-untyped-def]
+    return client.put(
+        f"/v1/tenants/{tenant}/consents/ai_assistant",
+        json={"granted": granted, "version": AI_VERSION},
+        headers=headers,
+    )
+
+
+def _status(client: TestClient, tenant: uuid.UUID, headers: dict[str, str]) -> dict[str, object]:
+    response = client.get(f"/v1/tenants/{tenant}/assistant/ai/status", headers=headers)
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+def _real_inference(user_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    """One real `run_inference` call with a harmless synthetic question. It
+    must be refused before any provider is reached."""
+    import asyncio
+
+    from saas_os.core.authority.caller import UserCaller
+    from saas_os.inference import ContentPart, InferenceRequest, Message, run_inference
+
+    from marocassist.assistant.gateway import USE_CASE_NAME
+
+    request = InferenceRequest(
+        alias="ma-chat",
+        use_case=USE_CASE_NAME,
+        messages=(Message("user", (ContentPart("text", "tenant_data", text="Synthetic test"),)),),
+        max_output_tokens=16,
+    )
+    asyncio.run(run_inference(UserCaller(user_id), tenant_id=tenant_id, request=request))
+
+
+def _actions(tenant_id: uuid.UUID) -> list[str]:
+    from saas_os.core import audit_log
+
+    return [entry.action for entry in audit_log.list(tenant_id)]
+
+
+def test_ai_is_off_until_consent_and_real_inference_refuses(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    from saas_os.inference import InferencePolicyDeniedError
+
+    user_id, tenant, headers = _onboarded(client)
+    assert _status(client, tenant, headers) == {
+        "state": "off",
+        "consent_granted": False,
+        "consent_version": AI_VERSION,
+    }
+    with pytest.raises(InferencePolicyDeniedError):
+        _real_inference(user_id, tenant)
+
+
+def test_consent_turns_ai_on_in_order_and_withdrawal_turns_it_off(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    from saas_os.inference import InferencePolicyDeniedError
+
+    provider, models = ai_allowed
+    user_id, tenant, headers = _onboarded(client)
+
+    response = _ai_consent(client, tenant, headers, True)
+    assert response.status_code == 200, response.text
+    assert _status(client, tenant, headers)["state"] == "on"
+    policy = _policy(user_id, tenant)
+    assert policy.enabled  # type: ignore[attr-defined]
+    assert policy.preferences.allowed_residency == ("eu",)  # type: ignore[attr-defined]
+    assert policy.preferences.max_retention_days == 30  # type: ignore[attr-defined]
+    assert policy.preferences.exclude_training_use  # type: ignore[attr-defined]
+    granted = {
+        (d.provider_key, d.model_id, d.classifications)
+        for d in policy.destinations  # type: ignore[attr-defined]
+        if d.enabled
+    }
+    assert granted == {(provider, models[0], ("none", "tenant_data"))}
+    actions = _actions(tenant)
+    ai_rows = [a for a in actions if a.startswith("ai.policy.")]
+    assert ai_rows, actions
+    # The consent row is written after every AI settings change.
+    grant = max(i for i, a in enumerate(actions) if a == "marocassist.consent.grant")
+    assert grant > max(i for i, a in enumerate(actions) if a.startswith("ai.policy."))
+
+    response = _ai_consent(client, tenant, headers, False)
+    assert response.status_code == 200, response.text
+    assert _status(client, tenant, headers)["state"] == "off"
+    assert not _policy(user_id, tenant).enabled  # type: ignore[attr-defined]
+    assert "marocassist.consent.withdraw" in _actions(tenant)
+    with pytest.raises(InferencePolicyDeniedError):
+        _real_inference(user_id, tenant)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "set_tenant_ai_preferences",
+        "grant_use_case",
+        "grant_destination",
+        "set_tenant_ai_policy",
+        "set_consent",
+    ],
+)
+def test_a_failure_at_any_step_leaves_ai_off_and_no_consent(
+    client: TestClient,
+    ai_allowed: tuple[str, tuple[str, ...]],
+    monkeypatch: pytest.MonkeyPatch,
+    step: str,
+) -> None:
+    from marocassist.accounts.profile import read_consents
+    from marocassist.assistant import consent
+
+    user_id, tenant, _headers = _onboarded(client)
+    real = getattr(consent, step)
+
+    def failing(*args: object, **kwargs: object) -> object:
+        # Turning the policy off on the failure path must still work.
+        if step == "set_tenant_ai_policy" and kwargs.get("enabled") is False:
+            return real(*args, **kwargs)
+        raise RuntimeError(f"forced failure in {step}")
+
+    monkeypatch.setattr(consent, step, failing)
+    with pytest.raises(RuntimeError, match="forced failure"):
+        consent.enable_ai(user_id, tenant, version=AI_VERSION)
+    monkeypatch.setattr(consent, step, real)
+
+    assert not _policy(user_id, tenant).enabled  # type: ignore[attr-defined]
+    assert not any(c.purpose == "ai_assistant" and c.granted for c in read_consents(tenant))
+
+
+def test_no_allow_listed_destination_refuses_and_changes_nothing(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from marocassist import config
+
+    monkeypatch.setenv("MAROCASSIST_AI_DESTINATIONS", "")
+    config.get_ai_settings.cache_clear()
+    try:
+        user_id, tenant, headers = _onboarded(client)
+        before = [a for a in _actions(tenant) if a.startswith("ai.policy.")]
+        response = _ai_consent(client, tenant, headers, True)
+        assert response.status_code == 409
+        assert response.json()["detail"] == "ai_unavailable"
+        assert [a for a in _actions(tenant) if a.startswith("ai.policy.")] == before
+        assert _status(client, tenant, headers)["state"] == "unavailable"
+    finally:
+        config.get_ai_settings.cache_clear()
+
+
+def test_an_allow_listed_model_missing_from_the_catalogue_is_refused(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from marocassist import config
+
+    monkeypatch.setenv("MAROCASSIST_AI_DESTINATIONS", "ma-test/not-in-the-catalogue")
+    config.get_ai_settings.cache_clear()
+    user_id, tenant, headers = _onboarded(client)
+    response = _ai_consent(client, tenant, headers, True)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "ai_unavailable"
+    assert not _policy(user_id, tenant).enabled  # type: ignore[attr-defined]
+
+
+def test_a_stale_consent_version_is_refused_before_any_ai_change(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    _user, tenant, headers = _onboarded(client)
+    response = client.put(
+        f"/v1/tenants/{tenant}/consents/ai_assistant",
+        json={"granted": True, "version": "2026-11-draft"},
+        headers=headers,
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == "consent_refused"
+    assert not [a for a in _actions(tenant) if a.startswith("ai.policy.")]
+
+
+def test_a_policy_on_without_consent_is_turned_off_by_the_next_request(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    from saas_os.core.authority.caller import UserCaller
+    from saas_os.inference.settings import set_tenant_ai_policy
+
+    user_id, tenant, headers = _onboarded(client)
+    set_tenant_ai_policy(tenant, enabled=True, caller=UserCaller(user_id))
+    assert _policy(user_id, tenant).enabled  # type: ignore[attr-defined]
+
+    assert _status(client, tenant, headers)["state"] == "off"
+    assert not _policy(user_id, tenant).enabled  # type: ignore[attr-defined]
+
+
+def test_reconcile_follows_the_allow_list(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from saas_os.core.authority.caller import UserCaller
+
+    from marocassist import config
+    from marocassist.assistant.consent import reconcile_destinations
+
+    provider, models = ai_allowed
+    user_id, tenant, headers = _onboarded(client)
+    assert _ai_consent(client, tenant, headers, True).status_code == 200
+
+    monkeypatch.setenv("MAROCASSIST_AI_DESTINATIONS", f"{provider}/{models[1]}")
+    config.get_ai_settings.cache_clear()
+    assert reconcile_destinations(tenant, UserCaller(user_id)) == 1
+    enabled = {
+        d.model_id
+        for d in _policy(user_id, tenant).destinations  # type: ignore[attr-defined]
+        if d.enabled
+    }
+    assert enabled == {models[1]}
+    # Nothing to do the second time.
+    before = len(_actions(tenant))
+    assert reconcile_destinations(tenant, UserCaller(user_id)) == 1
+    assert len(_actions(tenant)) == before
+
+
+def test_a_tenant_without_grant_migration_0003_cannot_turn_ai_on(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    _user, tenant, headers = _onboarded(client)
+    _make_pre_phase_4(tenant)
+    response = _ai_consent(client, tenant, headers, True)
+    assert response.status_code == 403
+    assert response.json()["detail"] == "ai_not_permitted"
+    status_response = client.get(f"/v1/tenants/{tenant}/assistant/ai/status", headers=headers)
+    assert status_response.status_code == 403
+
+
+def test_status_route_needs_a_session_and_hides_other_tenants(client: TestClient) -> None:
+    _user, tenant, _headers = _onboarded(client)
+    _other, other_headers = _new_user()
+    _workspace(client, other_headers)
+    assert client.get(f"/v1/tenants/{tenant}/assistant/ai/status").status_code == 401
+    response = client.get(f"/v1/tenants/{tenant}/assistant/ai/status", headers=other_headers)
+    assert response.status_code == 404

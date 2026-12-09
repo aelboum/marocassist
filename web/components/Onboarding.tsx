@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { ApiError, api, type OnboardingStatus } from "@/lib/api";
+import { AI_CONSENT_PURPOSE, ApiError, api, type AIStatus, type OnboardingStatus } from "@/lib/api";
 import { consulateKey } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/locale-context";
 
 /**
  * First-run form: optional display name, consulate, 18+ confirmation,
- * privacy notice and optional product emails. Nothing else is asked
- * (data minimisation). The backend validates every field again.
+ * privacy notice, optional product emails and, when the deployment offers
+ * it, the optional AI assistant. Nothing else is asked (data
+ * minimisation). The backend validates every field again.
  */
 export function Onboarding({
   tenantId,
@@ -28,8 +29,17 @@ export function Onboarding({
   const [adult, setAdult] = useState(false);
   const [notice, setNotice] = useState(false);
   const [emails, setEmails] = useState(false);
+  const [ai, setAi] = useState(false);
+  const [aiStatus, setAiStatus] = useState<AIStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .aiStatus(tenantId)
+      .then(setAiStatus)
+      .catch(() => setAiStatus(null)); // no AI offer; onboarding works without it
+  }, [tenantId]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -44,6 +54,11 @@ export function Onboarding({
         privacy_notice_version: status.privacy_notice_version,
         product_emails: emails,
       });
+      if (ai && aiStatus) {
+        // Optional and separate: if it fails, onboarding is still complete
+        // and the user can turn the assistant on in the settings.
+        await api.setConsent(tenantId, AI_CONSENT_PURPOSE, true, aiStatus.consent_version).catch(() => undefined);
+      }
       onDone();
     } catch (e) {
       setError(e instanceof ApiError ? e.code : "network_error");
@@ -97,6 +112,14 @@ export function Onboarding({
         <input type="checkbox" name="product_emails" checked={emails} onChange={(e) => setEmails(e.target.checked)} />
         <span>{t("productEmails")}</span>
       </label>
+      {aiStatus && aiStatus.state !== "unavailable" ? (
+        <label className="check">
+          <input type="checkbox" name="ai_assistant" checked={ai} onChange={(e) => setAi(e.target.checked)} />
+          <span>
+            {t("aiConsent")} {t("aiConsentNote")}
+          </span>
+        </label>
+      ) : null}
       {error ? <p role="alert">{t("errorTitle")}</p> : null}
       <button type="submit" className="button" disabled={!adult || !notice || busy}>
         {t("continue")}

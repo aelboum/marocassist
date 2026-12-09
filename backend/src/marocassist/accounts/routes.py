@@ -28,6 +28,7 @@ from saas_os.api.context import RequestContext, RequestPrincipal
 from saas_os.api.dependencies import get_current_actor, get_current_session, require_permission
 from saas_os.api.errors import rate_limited, service_unavailable
 from saas_os.core.identity import Session
+from saas_os.core.rbac import AuthorityNotAuthorizedError
 from saas_os.infra.ratelimit import (
     RateLimitBackendError,
     RateLimitExceededError,
@@ -36,6 +37,7 @@ from saas_os.infra.ratelimit import (
 )
 
 from marocassist.accounts.profile import (
+    AI_ASSISTANT_PURPOSE,
     CONSENT_VERSIONS,
     CONSULATES,
     PRIVACY_NOTICE_VERSION,
@@ -57,6 +59,7 @@ from marocassist.accounts.provisioning import (
     get_personal_tenant_id,
 )
 from marocassist.accounts.workspace_settings import Locale, read_locale, write_locale
+from marocassist.assistant.consent import AIUnavailableError, disable_ai, enable_ai
 from marocassist.permissions import (
     ACCOUNT,
     CONSENT,
@@ -291,9 +294,25 @@ def put_consent(
     if purpose not in CONSENT_VERSIONS:  # pragma: no cover -- the path type already limits it
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="purpose not found.")
     try:
-        set_consent(user_id, context.tenant_id, purpose, granted=body.granted, version=body.version)
+        if purpose == AI_ASSISTANT_PURPOSE:
+            # The AI consent also turns the tenant's SaaS-OS AI policy on or
+            # off, in the fail-closed order of `assistant.consent`.
+            change = enable_ai if body.granted else disable_ai
+            change(user_id, context.tenant_id, version=body.version)
+        else:
+            set_consent(
+                user_id, context.tenant_id, purpose, granted=body.granted, version=body.version
+            )
     except ConsentRefusedError as exc:
         raise _conflict("consent_refused") from exc
     except NotOnboardedError as exc:
         raise _conflict("not_onboarded") from exc
+    except AIUnavailableError as exc:
+        raise _conflict("ai_unavailable") from exc
+    except AuthorityNotAuthorizedError as exc:
+        # A tenant provisioned before Phase 4 whose grant migration 0003 has
+        # not been applied yet.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="ai_not_permitted"
+        ) from exc
     return [ConsentOut(**consent.__dict__) for consent in read_consents(context.tenant_id)]

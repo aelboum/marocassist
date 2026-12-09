@@ -20,6 +20,7 @@ from marocassist import __version__
 from marocassist.accounts.routes import router as accounts_router
 from marocassist.api.meta import router as meta_router
 from marocassist.assistant.gateway import register_assistant_use_case
+from marocassist.assistant.routes import router as assistant_router
 from marocassist.config import get_ai_settings
 from marocassist.copilot.routes import router as copilot_router
 from marocassist.errors import install_exception_handlers
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(copilot_router)
     app.include_router(privacy_router)
     app.include_router(knowledge_router)
+    app.include_router(assistant_router)
     register_purge_participants()
     return app
 

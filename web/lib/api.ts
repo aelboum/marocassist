@@ -86,6 +86,10 @@ export function createApiClient(fetchImpl: FetchLike = (input, init) => fetch(in
     readConsents: (tenantId: string) => request<Consent[]>("GET", tenant(tenantId, "consents")),
     setConsent: (tenantId: string, purpose: string, granted: boolean, version: string) =>
       request<Consent[]>("PUT", tenant(tenantId, `consents/${encodeURIComponent(purpose)}`), { granted, version }),
+    // Phase 4: whether the AI assistant is on. Turning it on and off is the
+    // `ai_assistant` consent (setConsent), which also changes the tenant's AI
+    // policy on the server.
+    aiStatus: (tenantId: string) => request<AIStatus>("GET", tenant(tenantId, "assistant/ai/status")),
     exportAccount: (tenantId: string) => request<Record<string, unknown>>("GET", tenant(tenantId, "account/export")),
     readDeletionRequest: (tenantId: string) =>
       request<DeletionRequest>("GET", tenant(tenantId, "account/deletion-request")),
@@ -146,6 +150,12 @@ export type Consent = {
   source: string;
   decided_at: string;
   current_version: string;
+};
+export const AI_CONSENT_PURPOSE = "ai_assistant";
+export type AIStatus = {
+  state: "on" | "off" | "consent_outdated" | "unavailable";
+  consent_granted: boolean;
+  consent_version: string;
 };
 export type DeletionRequest = { requested: boolean; requested_at: string | null };
 export type Device = { id: string; status: string; created_at: string; key_expires_at: string | null };
