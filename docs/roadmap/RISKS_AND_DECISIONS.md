@@ -42,7 +42,7 @@ Scale: likelihood (L) / impact (I): Low, Medium, High.
 | R-07 | Prompt injection via page content | M | M | `../architecture/AI_ARCHITECTURE.md` §7, red-team suite | Eng |
 | R-08 | No streaming → slow perceived UX | H | M | Short answers, progress UI, fast alias for small tasks; adopt upstream streaming when available (#206) | Eng |
 | R-09 | Lexical retrieval recall insufficient | M | M | Structured filters, editor-written summaries, eval set; upstream embeddings proposal if needed | Eng |
-| R-10 | SaaS-OS budget enforcement refuses requests when a model price was not confirmed within the last 24 h (consumer guide §12a; `AI_PRICE_MAX_AGE_SECONDS` max 86400) | H | H | Runbook and daily confirmation task, alert on `budget_pricing_unavailable`; raise upstream if burdensome; or run without budgets initially (token quota only) — decision at Phase 4 | Ops |
+| R-10 | SaaS-OS budget enforcement refuses requests when a model price was not confirmed within the last 24 h (consumer guide §12a; `AI_PRICE_MAX_AGE_SECONDS` max 86400) | H | H | Runbook and daily confirmation task, alert on `budget_pricing_unavailable`; raise upstream if burdensome; or run without budgets initially (token quota only). Decided in P4-D5 (2026-12-09): token quota everywhere; production budgets once U-13 or a confirmation procedure exists | Ops |
 | R-11 | Single VPS = single point of failure | M | M | Backups + restore drill, documented RTO/RPO, status page | Ops |
 | R-12 | Chrome Web Store rejection or delay | M | M | Single purpose, minimal permissions, clear disclosures, no remote code | Eng |
 | R-13 | Legal scope under Moroccan Law 09-08 unclear | M | M | Counsel (Q-P1); keep processing in EU, no Moroccan processors | Owner |
@@ -67,6 +67,9 @@ Scale: likelihood (L) / impact (I): Low, Medium, High.
 | U-9 | Not assigned; intentionally left unused | — | — |
 | U-10 | OIDC back-channel logout (future work in the U-4 proposal) | Later | Low |
 | U-11 | "Log out everywhere": user-initiated ending of the user's other sessions ([§3.1](#31-u-11-log-out-everywhere-design-proposal)) | Before public launch (with U-4) | Medium |
+| U-12 | Tenant AI destination grants by alias, or a governed system caller for `saas_os.inference.settings` ([Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) G-2, G-4) | Phase 4 (not blocking) | Medium |
+| U-13 | Operator commands to set and confirm model prices (`budget_pricing_unavailable` after 24 h; R-10) | Before production budgets (P4-D5) | High |
+| U-14 | Public test adapter or helper for `run_inference` in product tests (G-1) | Phase 4 (not blocking) | Low |
 
 **Final numbering (owner decision 2026-11-20):**
 
