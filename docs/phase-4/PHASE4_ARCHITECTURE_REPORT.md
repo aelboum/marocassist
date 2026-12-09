@@ -1,7 +1,8 @@
 # Phase 4 architecture report: AI assistant
 
-Date: 2026-11-23. Status: **design proposal for owner approval. Nothing is
-implemented.** Repository `aelboum/marocassist` (PUBLIC). Phase 3 is merged
+Date: 2026-11-23. Status: **design proposal; the owner accepted all
+recommendations in §13 on 2026-12-09. Nothing is implemented;
+implementation starts only on a separate explicit go.** Repository `aelboum/marocassist` (PUBLIC). Phase 3 is merged
 into `main` (`48cea54`). SaaS-OS v0.15.0 is pinned at
 `cdede956dd884fc816b234f1b546ce3b983b4efc`.
 
@@ -373,21 +374,27 @@ Phase 4 acceptance (`ACCEPTANCE_CRITERIA.md` §4) measured on fixture
 content is provisional; the golden-set criterion (at least 150 questions,
 90% correct) can only be met for real once real content exists.
 
-## 13. Open decisions
+## 13. Decisions
+
+The owner accepted every recommendation below on 2026-12-09. P4-D1 accepts
+the selection procedure only: the provider itself (D-08) is still to be
+chosen through that procedure. P4-D5 leaves the choice between launching
+with quota plus the product daily cap and waiting for U-13 to the
+production launch decision.
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| P4-D1 | D-08: provider(s) | Shortlist two that meet §7 must-rows; staging eval; one primary and one fallback in `ma-chat` | **Open** (owner) |
-| P4-D2 | Who enables AI for a tenant | The user's own caller from the consent route; owner role gets `ai.policy:manage`, `ai.policy:read`, `ai.inference:run`, `ai.usage:read` (not `ai.budget:manage`); grant migration `0003_owner_assistant` for existing tenants | **Open** |
-| P4-D3 | Tenant preferences | Residency `["EU"]`, `exclude_training_use=True`, `max_retention_days=30` (lower if the chosen provider allows) | **Open** |
-| P4-D4 | Store the redacted or the original question | Redacted only (minimisation; the user sees a notice) | **Open** |
-| P4-D5 | Budgets in production (R-10) | Token quota everywhere. Budget required in production once a daily price confirmation procedure exists (U-13); until then, launch with quota plus product daily cap, or wait | **Open** |
-| P4-D6 | Retry a blocked answer | No retry in Phase 4; revisit on staging data | **Open** |
-| P4-D7 | Progress UI | Plain request with a waiting state; SSE progress only if staging latency needs it (Caddy flushing unverified) | **Open** |
-| P4-D8 | History sent to the model | Last 6 turns of the same conversation, at most 6,000 characters, redacted; evidence retrieved fresh for each question | **Open** |
-| P4-D9 | Retention of conversations | 12 months after last activity, delete at any time; confirm with counsel | **Open** |
-| P4-D10 | Plan limits before Phase 8 billing | Free tier: 200 messages a month, configured as the SaaS-OS `ai.tokens` entitlement plus the product daily cap | **Open** |
-| P4-D11 | Upstream proposals U-12 (alias-level grants or system caller), U-13 (price commands), U-14 (public test adapter) | Write as proposals; do not block Phase 4 on them | **Open** |
+| P4-D1 | D-08: provider(s) | Shortlist two that meet §7 must-rows; staging eval; one primary and one fallback in `ma-chat` | **Accepted** 2026-12-09 (procedure; provider still to choose) |
+| P4-D2 | Who enables AI for a tenant | The user's own caller from the consent route; owner role gets `ai.policy:manage`, `ai.policy:read`, `ai.inference:run`, `ai.usage:read` (not `ai.budget:manage`); grant migration `0003_owner_assistant` for existing tenants | **Accepted** 2026-12-09 |
+| P4-D3 | Tenant preferences | Residency `["EU"]`, `exclude_training_use=True`, `max_retention_days=30` (lower if the chosen provider allows) | **Accepted** 2026-12-09 |
+| P4-D4 | Store the redacted or the original question | Redacted only (minimisation; the user sees a notice) | **Accepted** 2026-12-09 |
+| P4-D5 | Budgets in production (R-10) | Token quota everywhere. Budget required in production once a daily price confirmation procedure exists (U-13); until then, launch with quota plus product daily cap, or wait | **Accepted** 2026-12-09 |
+| P4-D6 | Retry a blocked answer | No retry in Phase 4; revisit on staging data | **Accepted** 2026-12-09 |
+| P4-D7 | Progress UI | Plain request with a waiting state; SSE progress only if staging latency needs it (Caddy flushing unverified) | **Accepted** 2026-12-09 |
+| P4-D8 | History sent to the model | Last 6 turns of the same conversation, at most 6,000 characters, redacted; evidence retrieved fresh for each question | **Accepted** 2026-12-09 |
+| P4-D9 | Retention of conversations | 12 months after last activity, delete at any time; confirm with counsel | **Accepted** 2026-12-09 |
+| P4-D10 | Plan limits before Phase 8 billing | Free tier: 200 messages a month, configured as the SaaS-OS `ai.tokens` entitlement plus the product daily cap | **Accepted** 2026-12-09 |
+| P4-D11 | Upstream proposals U-12 (alias-level grants or system caller), U-13 (price commands), U-14 (public test adapter) | Write as proposals; do not block Phase 4 on them | **Accepted** 2026-12-09 |
 
 ## 14. Risks and dependencies
 

@@ -1,13 +1,13 @@
 # Phase 4 implementation plan
 
-Status: **proposal for owner approval; not started.** Design:
+Status: **decisions accepted 2026-12-09; not started.** Design:
 [Phase 4 architecture report](PHASE4_ARCHITECTURE_REPORT.md).
 
 Preconditions:
 
 - Phase 3 is merged (`48cea54`). Phase 4 branches from `main`.
-- The owner approves the design and the decisions in the architecture
-  report §13, or gives other answers.
+- The owner accepted all decisions in the architecture report §13 on
+  2026-12-09. Implementation starts on a separate explicit go.
 - Implementation uses fixture content and the product fake gateway.
   Nothing is sent to a real provider before D-08 and Q-P4 are settled.
 

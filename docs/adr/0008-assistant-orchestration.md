@@ -1,6 +1,8 @@
 # ADR-0008: Assistant orchestration on governed inference
 
-Status: **Proposed** (Phase 4 design, 2026-11-23). Awaiting owner approval.
+Status: **Proposed** (Phase 4 design, 2026-11-23). The owner accepted the
+decisions P4-D1 to P4-D11 on 2026-12-09; this ADR moves to Accepted when
+Phase 4 is implemented (implementation plan, WP I).
 Context: [Phase 4 architecture report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md).
 
 ## Decision
