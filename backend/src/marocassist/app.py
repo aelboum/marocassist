@@ -19,6 +19,8 @@ from saas_os.infra.observability import configure_logging
 from marocassist import __version__
 from marocassist.accounts.routes import router as accounts_router
 from marocassist.api.meta import router as meta_router
+from marocassist.assistant.gateway import register_assistant_use_case
+from marocassist.config import get_ai_settings
 from marocassist.copilot.routes import router as copilot_router
 from marocassist.errors import install_exception_handlers
 from marocassist.knowledge.routes import router as knowledge_router
@@ -28,6 +30,8 @@ from marocassist.purge import register_purge_participants
 
 def create_app() -> FastAPI:
     configure_logging()  # SaaS-OS JSON logs with correlation ids and redaction
+    get_ai_settings()  # fail at start-up on an invalid AI setting
+    register_assistant_use_case()
     app = build_platform_app(title="MarocAssist", version=__version__)
     install_exception_handlers(app)
     app.include_router(meta_router)

@@ -10,6 +10,7 @@ is an error, never a silent default.
 from __future__ import annotations
 
 import os
+import re
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
@@ -26,6 +27,17 @@ _COPILOT_MAX_DEVICES_MAX = 10
 # Every pairing ever made counts; the tenant purge removes them all.
 _COPILOT_MAX_DEVICE_HISTORY_DEFAULT = 50
 _COPILOT_MAX_DEVICE_HISTORY_MAX = 500
+
+
+# Governed AI (Phase 4, architecture report G-2 and section 5.2). The alias
+# and provider-key patterns are SaaS-OS's own (`saas_os` inference
+# configuration at the pin), so a value accepted here is one SaaS-OS can
+# hold; a model id is at most 200 printable ASCII characters there.
+_AI_ALIAS_DEFAULT = "ma-chat"
+_AI_ALIAS = re.compile(r"[a-z0-9][a-z0-9._-]{0,99}")
+_AI_PROVIDER_KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+_AI_MODEL_ID = re.compile(r"[\x21-\x7e]{1,200}")
+_AI_MAX_DESTINATIONS = 8
 
 
 class ConfigurationError(ValueError):
@@ -51,6 +63,61 @@ def _int_setting(name: str, default: int, minimum: int, maximum: int) -> int:
     if not minimum <= value <= maximum:
         raise ConfigurationError(f"{name} must be between {minimum} and {maximum}")
     return value
+
+
+@dataclass(frozen=True)
+class AIDestination:
+    """One provider model a tenant may be granted (SaaS-OS
+    `grant_destination(provider_key, model_id)`)."""
+
+    provider_key: str
+    model_id: str
+
+
+@dataclass(frozen=True)
+class AISettings:
+    alias: str
+    destinations: tuple[AIDestination, ...]
+
+
+def _ai_destinations(name: str) -> tuple[AIDestination, ...]:
+    """`provider_key/model_id` entries separated by commas. The provider key
+    never contains a slash, so the first slash separates the two; the model
+    id may contain further slashes. Empty means no destination is allowed,
+    so AI cannot be enabled for any tenant."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return ()
+    destinations: list[AIDestination] = []
+    for entry in raw.split(","):
+        provider_key, slash, model_id = entry.strip().partition("/")
+        if not slash or not _AI_PROVIDER_KEY.fullmatch(provider_key):
+            raise ConfigurationError(f"{name} entries must be provider_key/model_id")
+        if not _AI_MODEL_ID.fullmatch(model_id):
+            raise ConfigurationError(f"{name} has an invalid model id")
+        destination = AIDestination(provider_key, model_id)
+        if destination in destinations:
+            raise ConfigurationError(f"{name} lists a destination twice")
+        destinations.append(destination)
+    if len(destinations) > _AI_MAX_DESTINATIONS:
+        raise ConfigurationError(f"{name} lists more than {_AI_MAX_DESTINATIONS} destinations")
+    return tuple(destinations)
+
+
+@lru_cache(maxsize=1)
+def get_ai_settings() -> AISettings:
+    """The alias every assistant request names (`MAROCASSIST_AI_ALIAS`) and
+    the allow-list of destinations tenants are granted at consent and on
+    reconcile (`MAROCASSIST_AI_DESTINATIONS`). Validated at app and worker
+    start-up, so a bad value stops the process instead of failing later."""
+    alias_name = "MAROCASSIST_AI_ALIAS"
+    alias = os.environ.get(alias_name, "").strip() or _AI_ALIAS_DEFAULT
+    if not _AI_ALIAS.fullmatch(alias):
+        raise ConfigurationError(f"{alias_name} is not a valid alias")
+    return AISettings(
+        alias=alias,
+        destinations=_ai_destinations("MAROCASSIST_AI_DESTINATIONS"),
+    )
 
 
 def editorial_tenant_id() -> uuid.UUID:

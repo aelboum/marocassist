@@ -18,6 +18,7 @@ PROFILE = "marocassist.profile"
 CONSENT = "marocassist.consent"
 ACCOUNT = "marocassist.account"
 KNOWLEDGE = "marocassist.knowledge"
+ASSISTANT = "marocassist.assistant"
 
 READ = "read"
 UPDATE = "update"
@@ -56,8 +57,34 @@ PHASE_3_PERMISSIONS: tuple[tuple[str, str], ...] = (
     (KNOWLEDGE, REPORT),
 )
 
+# Added in Phase 4: read the user's own assistant conversations, and ask the
+# assistant (send a message, which may call governed inference). Existing
+# tenants receive them through grant migration 0003 below.
+PHASE_4_PERMISSIONS: tuple[tuple[str, str], ...] = (
+    (ASSISTANT, READ),
+    (ASSISTANT, USE),
+)
+
 PRODUCT_PERMISSIONS: tuple[tuple[str, str], ...] = (
-    PHASE_1_PERMISSIONS + PHASE_2_PERMISSIONS + PHASE_3_PERMISSIONS
+    PHASE_1_PERMISSIONS + PHASE_2_PERMISSIONS + PHASE_3_PERMISSIONS + PHASE_4_PERMISSIONS
+)
+
+# SaaS-OS AI permissions the owner needs (decision P4-D2; a subset of
+# `saas_os.inference.AI_PERMISSIONS`, checked by a unit test):
+# - `ai.inference:run`: `run_inference` with the user's own caller;
+# - `ai.policy:manage` and `ai.policy:read`: the consent route enables and
+#   disables AI through `saas_os.inference.settings` with the user's caller
+#   and fixed values only. SaaS-OS has no HTTP route for these settings, so
+#   the user cannot change anything the product does not offer (G-4);
+# - `ai.usage:read`: the SaaS-OS `ai_usage` router (usage view).
+# Deliberately not granted: `ai.budget:manage` and `ai.credential:manage`
+# (no product feature needs them). Granted only inside the user's own
+# personal tenant, which has no other member.
+OWNER_AI_PERMISSIONS: tuple[tuple[str, str], ...] = (
+    ("ai.inference", "run"),
+    ("ai.policy", "read"),
+    ("ai.policy", "manage"),
+    ("ai.usage", "read"),
 )
 
 # SaaS-OS permissions the owner needs to pair a device on their own tenant:
@@ -79,7 +106,7 @@ OWNER_ROLE = "owner"
 COPILOT_CLIENT_ROLE = "copilot_client"
 
 ROLE_PERMISSIONS: dict[str, tuple[tuple[str, str], ...]] = {
-    OWNER_ROLE: PRODUCT_PERMISSIONS + PLATFORM_PAIRING_PERMISSIONS,
+    OWNER_ROLE: PRODUCT_PERMISSIONS + PLATFORM_PAIRING_PERMISSIONS + OWNER_AI_PERMISSIONS,
     # A paired browser extension can do exactly one thing: call Copilot
     # routes that opt in to API keys. No workspace, profile or billing.
     COPILOT_CLIENT_ROLE: ((COPILOT, USE),),
@@ -107,9 +134,20 @@ PERMISSION_GRANT_MIGRATIONS: tuple[PermissionGrantMigration, ...] = (
         permissions=PHASE_3_PERMISSIONS,
         reason="Phase 3: read curated knowledge and report outdated items",
     ),
+    PermissionGrantMigration(
+        id="0003_owner_assistant",
+        namespace=GRANT_NAMESPACE,
+        role_name=OWNER_ROLE,
+        permissions=PHASE_4_PERMISSIONS + OWNER_AI_PERMISSIONS,
+        reason="Phase 4: AI assistant and the tenant's own governed AI settings and usage",
+    ),
 )
 
 
 def register_permissions() -> None:
-    for resource, action in PRODUCT_PERMISSIONS + PLATFORM_PAIRING_PERMISSIONS:
+    # The AI permissions are registered here too (SaaS-OS registers them only
+    # lazily), so provisioning and the grant migration can resolve them.
+    for resource, action in (
+        PRODUCT_PERMISSIONS + PLATFORM_PAIRING_PERMISSIONS + OWNER_AI_PERMISSIONS
+    ):
         register_permission(resource, action)
