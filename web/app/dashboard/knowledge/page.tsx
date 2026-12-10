@@ -84,7 +84,13 @@ export default function KnowledgeSearchPage() {
 
       {state === "searching" ? <p role="status">{t("loading")}</p> : null}
       {state === "error" ? <p role="alert">{t("kn.unavailable")}</p> : null}
-      {response && response.results.length === 0 ? <p role="status">{t("kn.noResults")}</p> : null}
+      {response && response.match === "out_of_scope" ? <p role="status">{t("kn.outOfScope")}</p> : null}
+      {response && response.results.length === 0 && response.match !== "out_of_scope" ? (
+        <p role="status">{t("kn.noResults")}</p>
+      ) : null}
+      {response && response.results.length > 0 && response.match === "no_direct_match" ? (
+        <p role="status">{t("kn.noDirectMatch")}</p>
+      ) : null}
       {response && response.results.length > 0 ? (
         <ol className="results stack" aria-label={t("kn.searchTitle")}>
           {response.results.map((result) => (

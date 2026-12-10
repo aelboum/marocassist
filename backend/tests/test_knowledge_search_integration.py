@@ -180,7 +180,15 @@ def test_expansion_stays_in_the_query_languages() -> None:
 def test_an_unknown_extra_word_falls_back_to_a_partial_match() -> None:
     from marocassist.knowledge.retrieval import search
 
-    result = search("paspoort zzqqxx", ui_lang="nl", today=TODAY)
+    # KB-3: an unknown word next to a domain term does not block a direct
+    # match ("paspoort" is in the term table, in any language) ...
+    direct = search("paspoort zzqqxx", ui_lang="nl", today=TODAY)
+    assert direct.match == "direct"
+    assert direct.hits[0].hit.item_id == PASSPORT
+    # ... next to a word the term table does not know, it leaves only a
+    # weak suggestion.
+    result = search("vingerafdrukken zzqqxx", ui_lang="nl", today=TODAY)
+    assert result.match == "no_direct_match"
     assert result.hits
     assert result.hits[0].hit.item_id == PASSPORT
     assert all(s.partial for s in result.hits)

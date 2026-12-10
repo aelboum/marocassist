@@ -355,7 +355,11 @@ def build_evidence(
         today=today,
         session_factory=session_factory,
     )
-    hits = [scored.hit for scored in result.hits]
+    # Weak (partial) hits are suggestions for a person, not evidence: the
+    # assistant may only answer from direct matches (KB-3).
+    hits = [scored.hit for scored in result.hits if not scored.partial]
+    # A consulate named in the question is the one the facts are for.
+    consulate = result.consulate
     ids = list(dict.fromkeys(hit.item_id for hit in hits))
     docs: dict[str, Mapping[str, Any]] = {}
     if ids:

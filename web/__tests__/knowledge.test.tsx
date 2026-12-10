@@ -220,6 +220,9 @@ describe("knowledge pages", () => {
           sources: [SOURCE],
         },
       ],
+      match: "no_direct_match",
+      consulate: "nl-rotterdam",
+      consulate_from_query: false,
     };
     const search = vi.spyOn(api, "searchKnowledge").mockResolvedValue(response);
     render(
@@ -235,9 +238,39 @@ describe("knowledge pages", () => {
     expect(result.textContent).toContain("Paspoort verlengen");
     expect(result.textContent).toContain("Niet recent gecontroleerd");
     expect(result.textContent).toContain("Niet alle zoekwoorden gevonden");
+    // KB-3: weak suggestions are announced as such, never as an answer.
+    expect(screen.getByText(/Geen direct antwoord gevonden/).getAttribute("role")).toBe("status");
     expect(screen.getByRole("link", { name: "Paspoort verlengen" }).getAttribute("href")).toBe(
       "/dashboard/knowledge/fixture.passport-renewal?lang=nl",
     );
+  });
+
+  it("says when a question is out of scope instead of showing results", async () => {
+    vi.spyOn(api, "readProfile").mockResolvedValue({
+      display_name: null,
+      consulate: null,
+      residence_country: "NL",
+      onboarded_at: "2026-11-01T00:00:00Z",
+    });
+    vi.spyOn(api, "searchKnowledge").mockResolvedValue({
+      langs: ["nl"],
+      detected_lang: "nl",
+      results: [],
+      match: "out_of_scope",
+      consulate: null,
+      consulate_from_query: false,
+    });
+    render(
+      <LocaleProvider locale="nl">
+        <KnowledgeSearchPage />
+      </LocaleProvider>,
+    );
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "nederlands paspoort verlengen" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zoeken" }));
+    const notice = await screen.findByText(/Nederlands document of een Nederlandse instantie/);
+    expect(notice.getAttribute("role")).toBe("status");
+    expect(screen.queryByText(/Geen informatie gevonden/)).toBeNull();
+    expect(screen.queryByTestId("search-result")).toBeNull();
   });
 
   it("shows Rotterdam in Schiedam as not yet independently confirmed", async () => {
