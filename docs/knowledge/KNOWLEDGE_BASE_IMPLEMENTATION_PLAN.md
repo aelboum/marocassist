@@ -235,10 +235,11 @@ Recommended priority after the baseline:
    [KB3_PART2_RESULTS](KB3_PART2_RESULTS.md). Not met: Darija in Arabic
    script on the 150 questions (0.88; 1.00 on the held-out set); the
    base-corpus regression is explained, not closed.
-2b. Next, needs approval: native review of
-   [DARIJA_NATIVE_REVIEW](DARIJA_NATIVE_REVIEW.md); migrations M-K1 (exact
-   term seeds first), M-K2 (grouped tsquery) and M-K5 (topic agreement for
-   direct matches); trigram fallback.
+2b. Migration 0004 with M-K1 (exact term seeds first), M-K2 (grouped
+   query), M-K5 (topic agreement for direct matches) and the trigram
+   fallback: **done 2026-12-10**, see [KB3_2B_RESULTS](KB3_2B_RESULTS.md).
+   Direct precision@6 0.65 to 0.76, recall unchanged. Still open: native
+   review of [DARIJA_NATIVE_REVIEW](DARIJA_NATIVE_REVIEW.md); M-K3.
 3. KB-2: service key, requirements and steps (migration).
 4. KB-4: consulate services attribute and the K-D7 display rule.
 

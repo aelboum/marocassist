@@ -80,7 +80,7 @@ def test_only_migrations_import_sqlalchemy_or_psycopg() -> None:
 
 def test_fts_uses_only_sqlalchemy_func() -> None:
     """The one runtime SQLAlchemy exception (ADR-0007) may only call the
-    knowledge SQL functions of migration 0003 through `sqlalchemy.func`: no
+    knowledge SQL functions of migrations 0003 and 0004 through `sqlalchemy.func`: no
     other name, no plain import."""
     tree = ast.parse((SRC / "knowledge" / "fts.py").read_text(encoding="utf-8"))
     imported: list[tuple[str, str]] = []
@@ -110,6 +110,7 @@ def test_fts_uses_only_sqlalchemy_func() -> None:
     assert direct == {"marocassist"}
     assert chained == {
         "knowledge_search",
+        "knowledge_search_fuzzy",
         "knowledge_expand_terms",
         "knowledge_items",
         "knowledge_facts",

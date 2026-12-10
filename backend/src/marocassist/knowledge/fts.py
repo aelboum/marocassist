@@ -2,8 +2,9 @@
 
 The only runtime module allowed to import SQLAlchemy, and only `func`
 (tests/test_unit.py checks this with the AST): it calls the SQL functions
-of migration 0003 with bound parameters and never builds SQL text. Search
-uses `knowledge_search()` and `knowledge_expand_terms()`; the catalogue
+of migrations 0003 and 0004 with bound parameters and never builds SQL
+text. Search uses `knowledge_search()`, `knowledge_search_fuzzy()` and
+`knowledge_expand_terms()` (0004); the catalogue
 (WP D) reads JSON documents from `knowledge_items()`, `knowledge_facts()`
 and `knowledge_consulates()`; the daily review (WP F) reads
 `knowledge_review_snapshot()`.
@@ -15,9 +16,9 @@ is raised as `SearchTimeout`.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
@@ -30,6 +31,8 @@ from saas_os.infra.db import (
     set_local_statement_timeout,
 )
 from sqlalchemy import func
+
+from marocassist.knowledge.normalise import TsQuery
 
 STATEMENT_TIMEOUT_MS = 200
 
@@ -44,6 +47,7 @@ _SEARCH_COLUMNS = (
     "source_rank",
     "rank",
     "body",
+    "topic_keys",
 )
 
 
@@ -63,6 +67,18 @@ class ChunkHit:
     source_rank: int
     rank: float
     body: str = ""
+    # The item's topic keys that are canonical keys of terms (M-K5).
+    topic_keys: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class TermLookup:
+    """The term table's answer for some query words (M-K1): per looked-up
+    word, the canonical keys of the terms that seed it, and the other
+    spellings of those keys in the query languages or Darija."""
+
+    keys: dict[str, frozenset[str]] = field(default_factory=dict)
+    expansions: dict[str, list[str]] = field(default_factory=dict)
 
 
 @contextmanager
@@ -78,43 +94,26 @@ def search_session(*, session_factory: Any = None) -> Iterator[Session]:
             raise
 
 
-def expand_terms(
-    session: Session, words: Sequence[str], langs: Sequence[str]
-) -> Mapping[str, list[str]]:
-    """Related terms per query word, from `knowledge_terms`."""
+def expand_terms(session: Session, words: Sequence[str], langs: Sequence[str]) -> TermLookup:
+    """`knowledge_expand_terms()`: canonical keys and related terms per word."""
     if not words:
-        return {}
+        return TermLookup()
     fn = func.marocassist.knowledge_expand_terms(list(words), list(langs)).table_valued(
-        "word", "term"
+        "word", "canonical_key", "exact", "term"
     )
+    keys: dict[str, set[str]] = {}
     expansions: dict[str, list[str]] = {}
-    for row in session.execute(select(fn.c.word, fn.c.term)):
-        expansions.setdefault(row.word, []).append(row.term)
-    return expansions
+    for row in session.execute(select(fn.c.word, fn.c.canonical_key, fn.c.term)):
+        keys.setdefault(row.word, set()).add(row.canonical_key)
+        if row.term is not None and row.term not in expansions.setdefault(row.word, []):
+            expansions[row.word].append(row.term)
+    return TermLookup(
+        {word: frozenset(found) for word, found in keys.items()},
+        {word: terms for word, terms in expansions.items() if terms},
+    )
 
 
-def search_chunks(
-    session: Session,
-    tsquery: str,
-    langs: Sequence[str],
-    *,
-    country: str,
-    consulate: str | None = None,
-    kinds: Sequence[str] | None = None,
-    limit: int = 6,
-) -> list[ChunkHit]:
-    """`knowledge_search()`: filters, caps and the base rank are in SQL."""
-    if not tsquery:
-        return []
-    fn = func.marocassist.knowledge_search(
-        tsquery,
-        list(langs),
-        country,
-        consulate,
-        list(kinds) if kinds is not None else None,
-        limit,
-    ).table_valued(*_SEARCH_COLUMNS)
-    rows = session.execute(select(*(fn.c[name] for name in _SEARCH_COLUMNS)))
+def _hits(rows: Any) -> list[ChunkHit]:
     return [
         ChunkHit(
             item_id=row.item_id,
@@ -127,9 +126,62 @@ def search_chunks(
             source_rank=int(row.source_rank),
             rank=float(row.rank),
             body=row.body or "",
+            topic_keys=tuple(row.topic_keys or ()),
         )
         for row in rows
     ]
+
+
+def search_chunks(
+    session: Session,
+    query: TsQuery,
+    langs: Sequence[str],
+    *,
+    country: str,
+    consulate: str | None = None,
+    kinds: Sequence[str] | None = None,
+    limit: int = 6,
+) -> list[ChunkHit]:
+    """`knowledge_search()`: filters, caps and the base rank are in SQL."""
+    if not query:
+        return []
+    terms, groups, clauses = query.arrays()
+    fn = func.marocassist.knowledge_search(
+        terms,
+        groups,
+        clauses,
+        list(langs),
+        country,
+        consulate,
+        list(kinds) if kinds is not None else None,
+        limit,
+    ).table_valued(*_SEARCH_COLUMNS)
+    return _hits(session.execute(select(*(fn.c[name] for name in _SEARCH_COLUMNS))))
+
+
+def search_fuzzy(
+    session: Session,
+    words: Sequence[str],
+    langs: Sequence[str],
+    *,
+    country: str,
+    consulate: str | None = None,
+    kinds: Sequence[str] | None = None,
+    limit: int = 6,
+) -> list[ChunkHit]:
+    """`knowledge_search_fuzzy()`: items whose title or keywords contain a
+    word similar to a query word (M-K4)."""
+    if not words:
+        return []
+    fn = func.marocassist.knowledge_search_fuzzy(
+        list(words),
+        list(langs),
+        country,
+        consulate,
+        list(kinds) if kinds is not None else None,
+        limit,
+    ).table_valued(*_SEARCH_COLUMNS)
+    return _hits(session.execute(select(*(fn.c[name] for name in _SEARCH_COLUMNS))))
 
 
 # --- Catalogue reads (WP D) -------------------------------------------------------

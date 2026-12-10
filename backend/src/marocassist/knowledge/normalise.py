@@ -3,9 +3,10 @@ section 4). Pure Python: no database, no I/O.
 
 A user's query is untrusted. It is capped, NFKC-normalised, stripped of
 control, format (bidi, zero-width) and other invisible characters, and
-reduced to plain words. The words are rebuilt into a `websearch_to_tsquery`
-string by `build_tsquery`, so no operator or quote a user typed ever reaches
-PostgreSQL, only the ones this module writes.
+reduced to plain words. The words are passed to `knowledge_search()` as
+arrays of plain terms (`TsQuery`, migration 0004), which the SQL turns into
+phrases with `phraseto_tsquery`, so nothing a user typed is ever parsed as
+tsquery syntax.
 
 The Arabic folding mirrors the SQL normaliser `kn_normalise_arabic` in
 migration 0003 (a test keeps the two identical). Accents and case are folded
@@ -16,10 +17,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
-from itertools import combinations, product
-from math import prod
+from itertools import combinations
 from typing import Literal
 
 LANGS: tuple[str, ...] = ("nl", "fr", "ar", "en")
@@ -45,10 +45,11 @@ def _arabic_table() -> tuple[str, str, str]:
 ARABIC_FROM, ARABIC_TO, ARABIC_DELETED = _arabic_table()
 _ARABIC = str.maketrans(ARABIC_FROM, ARABIC_TO, ARABIC_DELETED)
 
-# Letters and digits only: everything else (punctuation, websearch operators,
-# quotes, symbols) separates words.
+# Letters and digits only: everything else (punctuation, operators, quotes,
+# symbols) separates words.
 _WORD = re.compile(r"[^\W_]+")
-# websearch_to_tsquery treats a bare "or" as an operator.
+# A bare "or" is not searched: it was an operator for websearch_to_tsquery
+# (migration 0003) and names nothing.
 _OPERATOR_WORDS = frozenset({"or"})
 
 # Small, high-frequency hint words per language. They only choose an extra
@@ -476,11 +477,11 @@ def coordinated(prepared: PreparedQuery, terms: Sequence[str]) -> bool:
     return any(word[0] in _CONJUNCTIONS and arabic_variants(word) for word in terms[1:])
 
 
-def any_word_tsquery(words: Sequence[str], expansions: Mapping[str, Sequence[str]]) -> str:
+def any_word_tsquery(words: Sequence[str], expansions: Mapping[str, Sequence[str]]) -> TsQuery:
     """Any of the words (each through any alternative), within
-    TSQUERY_MAX_CHARS."""
+    MAX_QUERY_TERMS."""
     if not words:
-        return ""
+        return TsQuery()
     return _fit(words, expansions, lambda groups: [[group] for group in groups])
 
 
@@ -515,11 +516,66 @@ def prepare(query: str, ui_lang: str) -> PreparedQuery:
 
 
 def _alternative(term: str) -> str | None:
+    """A term as plain words separated by spaces. The SQL turns it into a
+    phrase with `phraseto_tsquery`, so nothing in it is tsquery syntax."""
     words = tokenise(clean(term))
-    if not words:
-        return None
-    joined = " ".join(words)
-    return f'"{joined}"' if len(words) > 1 else joined
+    return " ".join(words) if words else None
+
+
+# --- Structured queries (KB-3 2b, migration 0004) --------------------------------------
+#
+# knowledge_search() takes the query as clauses of groups of alternatives:
+# a chunk matches when every group of one clause matches through one of
+# its alternatives. Grouping is explicit, so "every word, each through any
+# alternative" is one clause, not the product of all alternatives that a
+# websearch_to_tsquery string needed (in a tsquery `&` binds tighter than
+# `|`, and websearch_to_tsquery has no parentheses; found in KB-3).
+
+Group = tuple[str, ...]
+Clause = tuple[Group, ...]
+
+# knowledge_search() matches nothing for more terms than this (migration
+# 0004, MAX_QUERY_TERMS there): cutting a clause short would drop a
+# required group. The builders below drop alternatives, and then weak-pass
+# words, until a query fits.
+MAX_QUERY_TERMS = 256
+# Words used by the weak pass; it needs one clause per word combination.
+MAX_WEAK_WORDS = 5
+
+
+@dataclass(frozen=True)
+class TsQuery:
+    """OR over `clauses`; a clause is an AND over groups; a group is an OR
+    over alternatives (a word or a phrase of plain words)."""
+
+    clauses: tuple[Clause, ...] = ()
+
+    def __bool__(self) -> bool:
+        return bool(self.clauses)
+
+    @property
+    def size(self) -> int:
+        """Terms sent to the database."""
+        return sum(len(group) for clause in self.clauses for group in clause)
+
+    def arrays(self) -> tuple[list[str], list[int], list[int]]:
+        """The parallel `p_terms`, `p_groups`, `p_clauses` arrays."""
+        terms: list[str] = []
+        groups: list[int] = []
+        clauses: list[int] = []
+        number = 0
+        for c, clause in enumerate(self.clauses):
+            for group in clause:
+                number += 1
+                for term in group:
+                    terms.append(term)
+                    groups.append(number)
+                    clauses.append(c + 1)
+        return terms, groups, clauses
+
+
+def _query(clauses: Sequence[Sequence[Sequence[str]]]) -> TsQuery:
+    return TsQuery(tuple(tuple(tuple(group) for group in clause) for clause in clauses if clause))
 
 
 def build_tsquery(
@@ -528,37 +584,14 @@ def build_tsquery(
     *,
     match_all: bool = True,
     max_alternatives: int = MAX_ALTERNATIVES,
-) -> str:
-    """A `websearch_to_tsquery` string. Each word may be matched by itself or
-    by one of its alternatives (`word`, `alt`, `"multi word alt"`).
-
-    In a tsquery `&` binds tighter than `|`, and websearch_to_tsquery has no
-    grouping: `a or b c` is a | (b & c), not (a | b) & c (Phase 3 assumed the
-    latter, so its "all words" pass matched any alternative on its own; found
-    in KB-3). "Every word, each through any alternative" is therefore written
-    out as an OR of conjunctions, one per combination of alternatives. With
-    `match_all` false, any word or alternative is enough. Expansion terms are
-    re-tokenised, so they cannot inject operators either."""
+) -> TsQuery:
+    """Each word may be matched by itself or by one of its alternatives.
+    With `match_all`, every word is required; otherwise any word or
+    alternative is enough. Expansion terms are re-tokenised."""
     groups = [_group(word, expansions or {}, max_alternatives) for word in words]
     if not match_all:
-        return " or ".join(alt for group in groups for alt in group)
-    return _dnf([groups])
-
-
-def _dnf(clauses: Sequence[Sequence[Sequence[str]]]) -> str:
-    """OR over clauses; a clause is a list of groups that must all match,
-    each through one of its alternatives."""
-    return " or ".join(" ".join(choice) for groups in clauses for choice in product(*groups))
-
-
-def _clause_chars(groups: Sequence[Sequence[str]]) -> int:
-    """Characters of a clause written out (with " or " separators)."""
-    count = prod(len(g) for g in groups)
-    if count == 0:
-        return 0
-    # Each alternative of group i appears count / len(g_i) times.
-    letters = sum(sum(len(a) for a in g) * (count // len(g)) for g in groups)
-    return letters + count * (len(groups) - 1) + count * 4
+        return _query([[group] for group in groups])
+    return _query([groups])
 
 
 def _group(word: str, expansions: Mapping[str, Sequence[str]], cap: int) -> list[str]:
@@ -573,15 +606,7 @@ def _group(word: str, expansions: Mapping[str, Sequence[str]], cap: int) -> list
     return alternatives
 
 
-# --- KB-3: variants, length limit and the weak pass ---------------------------------
-
-# knowledge_search() reads at most this many characters of the tsquery text
-# (migration 0003, MAX_QUERY_CHARS there). A longer string would be cut in
-# the middle of a group and silently change its meaning, so the builders
-# below drop alternatives, and then weak-pass words, until it fits.
-TSQUERY_MAX_CHARS = 1024
-# Words used by the weak pass; it needs one clause per word combination.
-MAX_WEAK_WORDS = 5
+# --- KB-3: variants, size limit and the weak pass ---------------------------------
 
 
 def lookup_words(words: Sequence[str]) -> list[str]:
@@ -594,12 +619,17 @@ def lookup_words(words: Sequence[str]) -> list[str]:
     return found
 
 
-def domain_words(words: Sequence[str], expansions: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
+def domain_words(words: Sequence[str], keys: Mapping[str, Collection[str]]) -> tuple[str, ...]:
     """The words that the term table knows (directly or through an Arabic
-    variant): the ones that name a service or document. `expansions` is the
-    raw result of the term lookup, keyed by the looked-up form."""
-    return tuple(
-        word for word in words if any(expansions.get(form) for form in (word, *variants(word)))
+    variant): the ones that name a service or document. `keys` maps a
+    looked-up form to the canonical keys that seed it."""
+    return tuple(word for word in words if any(keys.get(form) for form in (word, *variants(word))))
+
+
+def word_keys(words: Sequence[str], keys: Mapping[str, Collection[str]]) -> frozenset[str]:
+    """The canonical keys of the words, through their variants too."""
+    return frozenset(
+        key for word in words for form in (word, *variants(word)) for key in keys.get(form, ())
     )
 
 
@@ -634,26 +664,26 @@ def _fit(
     words: Sequence[str],
     expansions: Mapping[str, Sequence[str]],
     clauses_for: Callable[[list[list[str]]], list[list[list[str]]]],
-) -> str:
-    """Write the clauses for `words` within TSQUERY_MAX_CHARS: drop the last
+) -> TsQuery:
+    """The clauses for `words` within MAX_QUERY_TERMS: drop the last
     alternative of the largest group until it fits, so every word keeps its
     own spelling and the alternatives are shared fairly."""
     groups = [_group(word, expansions, MAX_ALTERNATIVES) for word in words]
     while True:
-        clauses = clauses_for(groups)
-        if sum(_clause_chars(c) for c in clauses) <= TSQUERY_MAX_CHARS:
-            return _dnf(clauses)
+        query = _query(clauses_for(groups))
+        if query.size <= MAX_QUERY_TERMS:
+            return query
         largest = max(groups, key=len)
         if len(largest) == 1:
-            return ""
+            return TsQuery()
         largest.pop()
 
 
-def fitted_tsquery(words: Sequence[str], expansions: Mapping[str, Sequence[str]]) -> str:
+def fitted_tsquery(words: Sequence[str], expansions: Mapping[str, Sequence[str]]) -> TsQuery:
     """Every word required (each through any alternative), within
-    TSQUERY_MAX_CHARS. Never cut: a query that cannot fit is empty."""
+    MAX_QUERY_TERMS. Never cut: a query that cannot fit is empty."""
     if not words:
-        return ""
+        return TsQuery()
     return _fit(words, expansions, lambda groups: [groups])
 
 
@@ -671,12 +701,11 @@ def build_weak_tsquery(
     expansions: Mapping[str, Sequence[str]],
     *,
     any_of: Sequence[str] = (),
-) -> str:
-    """A tsquery that matches text containing at least `weak_needed(n)` of
-    the first MAX_WEAK_WORDS words (each through any alternative): an OR over
-    every choice of that many words (see `build_tsquery` for why it must be
-    written out). Empty for fewer than two words: one word is the strict
-    pass already.
+) -> TsQuery:
+    """A query that matches text containing at least `weak_needed(n)` of
+    the first MAX_WEAK_WORDS words (each through any alternative): an OR
+    over every choice of that many words. Empty for fewer than two words:
+    one word is the strict pass already.
 
     `any_of` (KB-3.9): domain terms of the query, each of which is enough on
     its own. A word the term table knows names a service or document, so
@@ -702,4 +731,4 @@ def build_weak_tsquery(
         if query:
             return query
         chosen.pop()
-    return ""
+    return TsQuery()

@@ -191,3 +191,7 @@ without article, the coordination rule, and the consulate-name weak pass.
 
 Each needs its own approval, a migration number agreed with the Phase 4
 branch (K-D6), and a re-run of this evaluation.
+
+Update 2026-12-10: M-K1, M-K2 and M-K4 are implemented in migration 0004
+(with the trigram threshold kept at 0.4, not 0.5), together with M-K5 from
+part 2; see [KB3_2B_RESULTS](KB3_2B_RESULTS.md). M-K3 is still a proposal.

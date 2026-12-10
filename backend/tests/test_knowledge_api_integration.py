@@ -448,6 +448,7 @@ def test_the_knowledge_functions_are_not_executable_by_public(admin: Engine) -> 
     names = {r.proname: r.public_exec for r in rows}
     assert set(names) == {
         "knowledge_search",
+        "knowledge_search_fuzzy",
         "knowledge_expand_terms",
         "knowledge_items",
         "knowledge_facts",

@@ -5,6 +5,7 @@ test_knowledge_search_integration.py."""
 from __future__ import annotations
 
 import importlib.util
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from marocassist.knowledge.fts import ChunkHit
 from marocassist.knowledge.retrieval import (
     MAX_RESULTS,
     MAX_WEAK_RESULTS,
+    about_query,
     freshness,
     rerank,
     score,
@@ -128,28 +130,41 @@ def test_prepare() -> None:
     assert prepared.words == ("comment", "renouveler", "mon", "passeport")
 
 
-# --- tsquery building --------------------------------------------------------------
+# --- Query building ------------------------------------------------------------------
+
+
+def _r(query: normalise.TsQuery) -> str:
+    """Clauses joined by |, groups by &, alternatives by /."""
+    return " | ".join(" & ".join("/".join(g) for g in clause) for clause in query.clauses)
 
 
 def test_build_tsquery_groups_alternatives_per_word() -> None:
     query = normalise.build_tsquery(
         ["paspoort", "afspraak"], {"paspoort": ["passeport", "jawaz safar"]}
     )
-    # Every word must match, each through one of its alternatives. A tsquery
-    # binds & tighter than |, so this is written as an OR of conjunctions.
-    assert query == 'paspoort afspraak or passeport afspraak or "jawaz safar" afspraak'
+    # Every word must match, each through one of its alternatives: one
+    # clause with one group per word (migration 0004, M-K2).
+    assert _r(query) == "paspoort/passeport/jawaz safar & afspraak"
     loose = normalise.build_tsquery(["paspoort", "afspraak"], match_all=False)
-    assert loose == "paspoort or afspraak"
+    assert _r(loose) == "paspoort | afspraak"
+
+
+def test_query_arrays_number_groups_and_clauses() -> None:
+    query = normalise.build_weak_tsquery(["aa", "bb"], {"aa": ["xx"]})
+    assert query.arrays() == (["aa", "xx", "bb"], [1, 1, 2], [1, 1, 2])
+    strict = normalise.fitted_tsquery(["aa", "bb"], {"aa": ["xx"]})
+    assert strict.arrays() == (["aa", "xx", "bb"], [1, 1, 2], [1, 1, 1])
+    assert normalise.TsQuery().arrays() == ([], [], [])
 
 
 def test_build_tsquery_neutralises_hostile_expansions() -> None:
     query = normalise.build_tsquery(["x1"], {"x1": ['ab" or -cd', "<->", "or", "x1"]})
-    assert query == 'x1 or "ab cd"'
+    assert _r(query) == "x1/ab cd"
 
 
 def test_build_tsquery_caps_alternatives() -> None:
     query = normalise.build_tsquery(["w"], {"w": [f"t{n}" for n in range(20)]})
-    assert query.count(" or ") == normalise.MAX_ALTERNATIVES
+    assert len(query.clauses[0][0]) == normalise.MAX_ALTERNATIVES + 1
 
 
 # --- Reranking -----------------------------------------------------------------------
@@ -316,42 +331,44 @@ def test_a_recognised_consulate_name_is_not_a_required_word() -> None:
 
 
 def test_the_weak_pass_needs_one_of_two_or_two_of_more_words() -> None:
-    assert normalise.build_weak_tsquery(["a"], {}) == ""
-    assert normalise.build_weak_tsquery(["a", "b"], {}) == "a or b"
-    # At least two of three: every pair of the complement must have a match.
+    assert not normalise.build_weak_tsquery(["a"], {})
+    assert _r(normalise.build_weak_tsquery(["a", "b"], {})) == "a | b"
     # At least two of three: one conjunction per pair.
-    assert normalise.build_weak_tsquery(["a", "b", "c"], {}) == "a b or a c or b c"
+    assert _r(normalise.build_weak_tsquery(["a", "b", "c"], {})) == "a & b | a & c | b & c"
     four = normalise.build_weak_tsquery(["a", "b", "c", "d"], {})
-    assert four.count(" or ") == 5  # six pairs
-    assert normalise.build_weak_tsquery(["aa", "bb"], {"aa": ["xx"]}) == "aa or xx or bb"
+    assert len(four.clauses) == 6  # six pairs
+    assert _r(normalise.build_weak_tsquery(["aa", "bb"], {"aa": ["xx"]})) == "aa/xx | bb"
     assert [normalise.weak_needed(n) for n in (1, 2, 3, 6)] == [1, 1, 2, 2]
 
 
 def test_the_weak_pass_uses_at_most_max_weak_words() -> None:
     words = [f"w{n}" for n in range(9)]
-    query = normalise.build_weak_tsquery(words, {})
-    assert "w4" in query
-    assert "w5" not in query
+    terms = normalise.build_weak_tsquery(words, {}).arrays()[0]
+    assert "w4" in terms
+    assert "w5" not in terms
 
 
-def test_tsqueries_stay_within_what_the_sql_reads() -> None:
+def test_queries_stay_within_what_the_sql_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     long_terms = {f"word{n}": [f"{'x' * 50}{m}" for m in range(10)] for n in range(5)}
     words = list(long_terms)
+    # The real limit (256) is above what twelve words with six alternatives
+    # can reach; a small one shows how the builders fit.
+    monkeypatch.setattr(normalise, "MAX_QUERY_TERMS", 24)
     strict = normalise.fitted_tsquery(words, long_terms)
     weak = normalise.build_weak_tsquery(words, long_terms)
-    assert 0 < len(strict) <= normalise.TSQUERY_MAX_CHARS
-    assert 0 < len(weak) <= normalise.TSQUERY_MAX_CHARS
+    assert 0 < strict.size <= 24
+    assert 0 < weak.size <= 24
     # Alternatives are dropped before words: every word is still required,
-    # in every conjunction.
-    assert strict.startswith(" ".join(words) + " or ")
-    assert all(len(clause.split()) == len(words) for clause in strict.split(" or "))
+    # by its own spelling first.
+    (clause,) = strict.clauses
+    assert [group[0] for group in clause] == words
 
 
 def test_the_weak_pass_neutralises_hostile_expansions() -> None:
     query = normalise.build_weak_tsquery(["aa", "bb"], {"aa": ['xx" | !yy (', "or"]})
-    assert query == 'aa or "xx yy" or bb'
+    assert _r(query) == "aa/xx yy | bb"
     pair = normalise.build_weak_tsquery(["aa", "bb", "cc"], {"aa": ["a1"]})
-    assert pair == "aa bb or a1 bb or aa cc or a1 cc or bb cc"
+    assert _r(pair) == "aa/a1 & bb | aa/a1 & cc | bb & cc"
 
 
 def test_variants_and_their_expansions_become_alternatives() -> None:
@@ -393,8 +410,8 @@ def test_coordinated_requests(query: str, terms: tuple[str, ...], expected: bool
 
 def test_any_word_tsquery_needs_one_word_through_any_alternative() -> None:
     query = normalise.any_word_tsquery(["paspoort", "cnie"], {"paspoort": ["passeport"]})
-    assert query == "paspoort or passeport or cnie"
-    assert normalise.any_word_tsquery([], {}) == ""
+    assert _r(query) == "paspoort/passeport | cnie"
+    assert not normalise.any_word_tsquery([], {})
 
 
 # --- KB-3 part 2 -------------------------------------------------------------------
@@ -478,10 +495,10 @@ def test_a_content_word_is_not_satisfied_by_a_generic_expansion() -> None:
 
 def test_a_domain_term_alone_is_enough_for_a_weak_suggestion() -> None:
     query = normalise.build_weak_tsquery(["a", "b", "c"], {}, any_of=["b"])
-    assert query == "a c or b"
+    assert _r(query) == "a & c | b"
     # One of two words is already enough: nothing to add.
-    assert normalise.build_weak_tsquery(["a", "b"], {}, any_of=["b"]) == "a or b"
-    assert normalise.build_weak_tsquery(["a"], {}, any_of=["a"]) == ""
+    assert _r(normalise.build_weak_tsquery(["a", "b"], {}, any_of=["b"])) == "a | b"
+    assert not normalise.build_weak_tsquery(["a"], {}, any_of=["a"])
 
 
 @pytest.mark.parametrize(
@@ -503,3 +520,42 @@ def test_the_evidence_threshold_for_a_direct_match(
 
     prepared = normalise.prepare(query, "nl")
     assert direct_allowed(prepared, normalise.strict_words(prepared), terms) is allowed
+
+
+# --- KB-3 2b: mentions versus about (M-K5) ----------------------------------------
+
+
+def _topic_hit(item: str, *topics: str) -> ChunkHit:
+    return replace(_hit(item), topic_keys=topics)
+
+
+def test_a_hit_whose_topic_disagrees_with_the_query_only_mentions_it() -> None:
+    card = _topic_hit("card", "consular_card")
+    identity = _topic_hit("id", "national_id")
+    unchecked = _topic_hit("faq")  # no topic key the term table knows
+    about, mentions = about_query([card, identity, unchecked], frozenset({"consular_card"}))
+    assert about == [card, unchecked]
+    assert mentions == [identity]
+
+
+def test_without_domain_terms_every_hit_stays_direct() -> None:
+    hits = [_topic_hit("a", "passport"), _topic_hit("b", "birth")]
+    assert about_query(hits, frozenset()) == (hits, [])
+
+
+def test_dotted_topic_keys_agree_with_their_parent() -> None:
+    renewal = _topic_hit("r", "passport.renewal")
+    parent = _topic_hit("p", "passport")
+    other = _topic_hit("o", "passport_photo")
+    about, mentions = about_query([renewal, parent, other], frozenset({"passport"}))
+    assert about == [renewal, parent]
+    assert mentions == [other]
+    assert about_query([parent], frozenset({"passport.renewal"})) == ([parent], [])
+
+
+def test_word_keys_follow_arabic_variants() -> None:
+    word = _folded(QUNSULIYA_FA)
+    stem = _folded(AL_QUNSULIYA)
+    keys = {stem: frozenset({"consulate"}), "paspoort": frozenset({"passport"})}
+    assert normalise.word_keys([word, "paspoort", "kost"], keys) == {"consulate", "passport"}
+    assert normalise.domain_words([word, "paspoort", "kost"], keys) == (word, "paspoort")

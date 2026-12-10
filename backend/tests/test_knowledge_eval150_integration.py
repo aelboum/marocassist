@@ -124,6 +124,11 @@ def test_the_150_question_evaluation(rows: list[Row]) -> None:
     assert overall["measurable"] == 143
     assert overall["recall_at_6"] >= 0.90
     assert overall["precision_at_6"] >= 0.70
+    # KB-3 2b (M-K5): an item that only mentions what was asked is a weak
+    # suggestion, not a direct match (0.65 before migration 0004).
+    assert overall["direct_precision_at_6"] >= 0.75
+    nl12 = next(r for r in rows if r.id == "nl-12")
+    assert nl12.direct_ids == ["fixture.eval.consular-card"]
     # Never presented as an answer: withdrawn items, results without a
     # source card, items of another consulate than the one named.
     assert overall["withdrawn"] == 0

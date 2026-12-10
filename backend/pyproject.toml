@@ -113,8 +113,8 @@ forbidden_modules = ["sqlalchemy", "psycopg"]
 # The publishing loader runs at deploy time under the migrations role and
 # writes text-array and JSONB columns that SaaS-OS's ORM primitives do not
 # cover. It is kept out of the running app by the next contract.
-# knowledge.fts is the one runtime exception (ADR-0007): it calls the two
-# search SQL functions through `sqlalchemy.func` only (AST test in
+# knowledge.fts is the one runtime exception (ADR-0007): it calls the
+# knowledge SQL functions through `sqlalchemy.func` only (AST test in
 # tests/test_unit.py).
 ignore_imports = [
     "marocassist.knowledge.loader -> sqlalchemy",

@@ -32,6 +32,19 @@ KB-3 part 2 (KB-3.6, KB-3.9):
   direct match either.
 - The weak pass also accepts any single domain term of the query.
 
+KB-3 2b (migration 0004):
+- Term lookup: exact seeds first, trigram seeds (similarity 0.4) only for a
+  word without one (M-K1); the query is sent as groups, not as a tsquery
+  string (M-K2).
+- Mentions versus about (M-K5, D6): a strict hit on an item whose topic
+  keys disagree with every domain term of the query only *mentions* what
+  was asked ("bewijs van consulaire inschrijving" on the identity-card
+  item, which lists that certificate as a document); it becomes a weak
+  suggestion. See `about_query`.
+- Typos (M-K4): when every pass finds nothing, the content words are
+  compared by trigram word similarity with item titles and keywords; the
+  hits are weak suggestions.
+
 A consulate named in the query (Amsterdam, Rotterdam or Schiedam, Utrecht,
 Den Bosch, in Latin or Arabic script) becomes the consulate filter and
 overrides the one passed in, because the user asked about that consulate;
@@ -63,7 +76,15 @@ W_SOURCE = {1: 1.0, 2: 0.9, 3: 0.5}
 FRESHNESS_FLOOR = 0.5
 FRESHNESS_DECAY_DAYS = 180
 
-__all__ = ["MatchStatus", "Result", "ScoredHit", "SearchTimeout", "rerank", "search"]
+__all__ = [
+    "MatchStatus",
+    "Result",
+    "ScoredHit",
+    "SearchTimeout",
+    "about_query",
+    "rerank",
+    "search",
+]
 
 
 @dataclass(frozen=True)
@@ -172,45 +193,49 @@ def search(
         # Only the words that are searched need related terms; the SQL looks
         # up at most twelve words, so function words must not use them up.
         searched = list(dict.fromkeys(required + prepared.content + prepared.consulate_words))
-        lookup = normalise.lookup_words(searched)
-        found = fts.expand_terms(session, lookup, prepared.langs)
-        expansions = normalise.with_variants(searched, found)
-        # Whether a word is a domain term must not depend on the search
-        # languages: "apostille" has no other Dutch spelling, so the lookup
-        # in the query languages alone returns nothing for it (KB-3.9).
-        known = fts.expand_terms(session, lookup, normalise.LANGS)
+        lookup = fts.expand_terms(session, normalise.lookup_words(searched), prepared.langs)
+        expansions = normalise.with_variants(searched, lookup.expansions)
         options: dict[str, Any] = {
             "country": country,
             "consulate": applied,
             "kinds": kinds,
             "limit": MAX_RESULTS,
         }
-        terms = normalise.domain_words(required, known)
+        # Whether a word is a domain term does not depend on the search
+        # languages: the lookup returns the canonical keys of every seed
+        # (migration 0004, M-K1).
+        terms = normalise.domain_words(required, lookup.keys)
+        topics = normalise.word_keys(terms, lookup.keys)
         allowed = direct_allowed(prepared, required, terms)
         first = fts.search_chunks(
             session, normalise.fitted_tsquery(required, expansions), prepared.langs, **options
         )
         # Without enough evidence for a direct answer, the hits of the strict
         # pass are kept as weak suggestions only.
-        strict = first if allowed else []
-        weak: list[ChunkHit] = [] if allowed else list(first)
+        strict, weak = about_query(first, topics) if allowed else ([], list(first))
         if allowed and not strict and normalise.coordinated(prepared, terms):
             # "paspoort en identiteitskaart": two requests in one question;
             # an item about either one answers part of it.
-            strict = fts.search_chunks(
-                session, normalise.any_word_tsquery(terms, expansions), prepared.langs, **options
+            either = normalise.any_word_tsquery(terms, expansions)
+            strict, mentions = about_query(
+                fts.search_chunks(session, either, prepared.langs, **options), topics
             )
+            weak += mentions
         elif allowed and not strict and terms and len(terms) < len(required):
             # No item has every content word: the domain terms of the query
             # (the words the term table knows: paspoort, geboorte, ...) decide
             # on their own; the other words ("kost", "eisen") are allowed to
             # be missing from a direct match.
-            strict = fts.search_chunks(
-                session, normalise.fitted_tsquery(terms, expansions), prepared.langs, **options
+            only_terms = normalise.fitted_tsquery(terms, expansions)
+            strict, mentions = about_query(
+                fts.search_chunks(session, only_terms, prepared.langs, **options), topics
             )
+            weak += mentions
         if not strict:
             weak_query = normalise.build_weak_tsquery(
-                prepared.content, expansions, any_of=normalise.domain_words(prepared.content, known)
+                prepared.content,
+                expansions,
+                any_of=normalise.domain_words(prepared.content, lookup.keys),
             )
             if weak_query:
                 weak += fts.search_chunks(session, weak_query, prepared.langs, **options)
@@ -220,6 +245,10 @@ def search(
                 # the items about that consulate are the useful suggestion.
                 names = normalise.fitted_tsquery(prepared.consulate_words, expansions)
                 weak += fts.search_chunks(session, names, prepared.langs, **options)
+        if not strict and not weak and prepared.content:
+            # Full-text search found nothing at all: a typo in a title word
+            # ("paspoortt", "apostile") still suggests the item (M-K4, P3-R7).
+            weak = fts.search_fuzzy(session, prepared.content, prepared.langs, **options)
     hits = rerank(strict, weak, today=today, limit=limit)
     return Result(
         prepared,
@@ -228,6 +257,35 @@ def search(
         consulate=applied,
         consulate_from_query=from_query,
     )
+
+
+def about_query(
+    hits: Sequence[ChunkHit], topics: frozenset[str]
+) -> tuple[list[ChunkHit], list[ChunkHit]]:
+    """Split strict hits into those about what the query asks and those that
+    only mention it (M-K5, defect D6). An item whose topic keys name a
+    service or document (`ChunkHit.topic_keys`, only keys the term table
+    knows) is about the query when one of them agrees with a canonical key
+    of a domain term of the query. An item without such topic keys, or a
+    query without domain terms, cannot be checked and stays a direct match."""
+    if not topics:
+        return list(hits), []
+    about: list[ChunkHit] = []
+    mentions: list[ChunkHit] = []
+    for hit in hits:
+        if not hit.topic_keys or any(
+            _related(topic, key) for topic in hit.topic_keys for key in topics
+        ):
+            about.append(hit)
+        else:
+            mentions.append(hit)
+    return about, mentions
+
+
+def _related(topic: str, key: str) -> bool:
+    """Equal keys, or one is a dotted refinement of the other
+    (`passport` and `passport.renewal`)."""
+    return topic == key or topic.startswith(key + ".") or key.startswith(topic + ".")
 
 
 def direct_allowed(

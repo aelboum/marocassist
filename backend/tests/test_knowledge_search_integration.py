@@ -152,7 +152,7 @@ def test_arabic_broken_plural_is_found_through_the_term_table() -> None:
     from marocassist.knowledge.fts import expand_terms, search_session
 
     with search_session() as session:
-        assert JAWAZ in expand_terms(session, [JAWAZAT], ["ar"])[JAWAZAT]
+        assert JAWAZ in expand_terms(session, [JAWAZAT], ["ar"]).expansions[JAWAZAT]
     assert PASSPORT in _search(JAWAZAT, ui_lang="ar")
 
 
@@ -161,8 +161,9 @@ def test_transliteration_variants_expand_by_trigram() -> None:
     from marocassist.knowledge.fts import expand_terms, search_session
 
     with search_session() as session:
-        expansions = expand_terms(session, ["kefala", "xy"], ["nl"])
-    assert expansions == {"kefala": ["kafala"]}
+        lookup = expand_terms(session, ["kefala", "xy"], ["nl"])
+    assert lookup.expansions == {"kefala": ["kafala"]}
+    assert lookup.keys == {"kefala": frozenset({"kafala"})}
 
 
 @pytest.mark.usefixtures("published")
@@ -172,8 +173,10 @@ def test_expansion_stays_in_the_query_languages() -> None:
     with search_session() as session:
         nl = expand_terms(session, ["paspoort"], ["nl"])
         both = expand_terms(session, ["paspoort"], ["nl", "fr"])
-    assert nl == {}
-    assert both == {"paspoort": ["passeport"]}
+    assert nl.expansions == {}
+    assert both.expansions == {"paspoort": ["passeport"]}
+    # The canonical key does not depend on the languages (M-K1).
+    assert nl.keys == both.keys == {"paspoort": frozenset({"passport"})}
 
 
 @pytest.mark.usefixtures("published")
