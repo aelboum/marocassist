@@ -1,0 +1,77 @@
+{
+  "item_id": "fixture.eval.death-repatriation",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "death"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-04-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    },
+    {
+      "source_id": "src-fixture-rijksoverheid-consulates"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Overlijden van een familielid en repatriering naar Marokko",
+      "body": "Fictief testitem, geen officiele informatie. Over het doorgeven van een overlijden, de inschrijving ervan bij het consulaat en de overbrenging van het lichaam naar Marokko voor de begrafenis.",
+      "keywords": [
+        "overlijden",
+        "overleden",
+        "repatriering",
+        "begrafenis",
+        "lichaam"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Décès d'un proche et rapatriement au Maroc",
+      "body": "Element de test fictif, sans information officielle. Il porte sur la déclaration et la transcription d'un décès et sur le transfert du corps au Maroc pour l'inhumation.",
+      "keywords": [
+        "décès",
+        "rapatriement",
+        "transfert du corps",
+        "inhumation",
+        "dépouille"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "وفاة أحد الأقارب ونقل الجثمان إلى المغرب",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بالتصريح بالوفاة وتسجيلها لدى القنصلية وبنقل جثمان المتوفى إلى المغرب للدفن.",
+      "keywords": [
+        "الوفاة",
+        "نقل الجثمان",
+        "الدفن",
+        "المتوفى"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

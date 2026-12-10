@@ -1,0 +1,75 @@
+{
+  "item_id": "fixture.eval.consulate-den-bosch",
+  "kind": "explanation",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "consulate"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-10-31",
+  "citations": [
+    {
+      "source_id": "src-fixture-rijksoverheid-consulates"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Het consulaat-generaal 's-Hertogenbosch (Den Bosch) bezoeken",
+      "body": "Fictief testitem, geen officiele informatie. Voor adres, openingstijden en afspraken van het consulaat-generaal 's-Hertogenbosch (Den Bosch) is de officiele pagina leidend; dit testitem bevat die gegevens niet.",
+      "keywords": [
+        "consulaat",
+        "'s-Hertogenbosch (Den Bosch)",
+        "adres",
+        "openingstijden"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Se rendre au consulat général de Bois-le-Duc ('s-Hertogenbosch)",
+      "body": "Element de test fictif, sans information officielle. Pour l'adresse, les horaires et les rendez-vous du consulat général de Bois-le-Duc ('s-Hertogenbosch), la page officielle fait foi ; cet élément ne les contient pas.",
+      "keywords": [
+        "consulat",
+        "Bois-le-Duc ('s-Hertogenbosch)",
+        "adresse",
+        "horaires"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "زيارة القنصلية العامة في دن بوش",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. العنوان ومواعيد العمل والمواعيد في الصفحة الرسمية للقنصلية العامة في دن بوش؛ هذا العنصر لا يتضمنها.",
+      "keywords": [
+        "القنصلية",
+        "دن بوش",
+        "العنوان",
+        "مواعيد العمل"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  },
+  "consulate_scope": [
+    "nl-den-bosch"
+  ]
+}

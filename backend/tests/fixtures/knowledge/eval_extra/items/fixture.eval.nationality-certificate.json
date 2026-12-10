@@ -1,0 +1,72 @@
+{
+  "item_id": "fixture.eval.nationality-certificate",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "nationality"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-04-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Bewijs van de Marokkaanse nationaliteit",
+      "body": "Fictief testitem, geen officiele informatie. Over het nationaliteitscertificaat en de Marokkaanse nationaliteit van kinderen, ook via de moeder.",
+      "keywords": [
+        "nationaliteit",
+        "nationaliteitscertificaat",
+        "kinderen",
+        "moeder"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Certificat de nationalité marocaine",
+      "body": "Element de test fictif, sans information officielle. Il porte sur le certificat de nationalité et la nationalité des enfants, y compris par la mère.",
+      "keywords": [
+        "nationalité",
+        "certificat de nationalité",
+        "enfant",
+        "mère"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "شهادة الجنسية المغربية",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بشهادة الجنسية وجنسية الأطفال، بما في ذلك عن طريق الأم.",
+      "keywords": [
+        "الجنسية",
+        "شهادة الجنسية",
+        "الأطفال",
+        "الأم"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

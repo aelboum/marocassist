@@ -1,0 +1,70 @@
+{
+  "item_id": "fixture.eval.signature-legalisation",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "legalisation"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-04-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Handtekening legaliseren en eensluidend afschrift bij het consulaat",
+      "body": "Fictief testitem, geen officiele informatie. Over het legaliseren van een handtekening en het waarmerken van een kopie als eensluidend afschrift.",
+      "keywords": [
+        "legalisatie",
+        "handtekening",
+        "legaliseren",
+        "eensluidend afschrift"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Légalisation de signature et copie certifiée conforme",
+      "body": "Element de test fictif, sans information officielle. Il porte sur la légalisation d'une signature et la certification d'une copie conforme.",
+      "keywords": [
+        "légalisation",
+        "signature",
+        "copie certifiée conforme"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "المصادقة على الإمضاء ونسخة مطابقة للأصل",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بالمصادقة على الإمضاء وبالإشهاد على مطابقة النسخة للأصل.",
+      "keywords": [
+        "المصادقة على الإمضاء",
+        "الإمضاء",
+        "نسخة مطابقة"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

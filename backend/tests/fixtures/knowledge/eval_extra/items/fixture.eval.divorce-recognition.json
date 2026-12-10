@@ -1,0 +1,74 @@
+{
+  "item_id": "fixture.eval.divorce-recognition",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "divorce"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-04-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Een echtscheiding uit Nederland laten erkennen in Marokko",
+      "body": "Fictief testitem, geen officiele informatie. Dit item gaat over de erkenning van een Nederlandse echtscheiding in de Marokkaanse burgerlijke stand. De officiele pagina beschrijft welke stukken nodig zijn.",
+      "keywords": [
+        "echtscheiding",
+        "scheiding",
+        "erkenning",
+        "burgerlijke stand",
+        "exequatur"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Faire reconnaître au Maroc un divorce prononcé aux Pays-Bas",
+      "body": "Element de test fictif, sans information officielle. Il porte sur la reconnaissance d'un divorce néerlandais dans l'état civil marocain. La page officielle indique les pièces à fournir.",
+      "keywords": [
+        "divorce",
+        "reconnaissance",
+        "jugement",
+        "état civil",
+        "exequatur"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "الاعتراف في المغرب بطلاق صادر في هولندا",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بالاعتراف بطلاق هولندي في الحالة المدنية المغربية. تبين الصفحة الرسمية الوثائق المطلوبة.",
+      "keywords": [
+        "الطلاق",
+        "الاعتراف",
+        "حكم",
+        "الحالة المدنية"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}
