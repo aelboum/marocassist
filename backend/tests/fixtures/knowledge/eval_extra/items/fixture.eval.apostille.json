@@ -1,0 +1,71 @@
+{
+  "item_id": "fixture.eval.apostille",
+  "kind": "explanation",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "apostille"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-10-31",
+  "citations": [
+    {
+      "source_id": "src-fixture-rijksoverheid-consulates"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Apostille en vertaling van documenten tussen Nederland en Marokko",
+      "body": "Fictief testitem, geen officiele informatie. Over de apostille op Nederlandse documenten voor Marokko, op Marokkaanse documenten voor Nederland, en over beedigde vertalingen.",
+      "keywords": [
+        "apostille",
+        "vertaling",
+        "beedigde vertaling",
+        "document",
+        "akte"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Apostille et traduction de documents",
+      "body": "Element de test fictif, sans information officielle. Il porte sur l'apostille des documents néerlandais et marocains et sur la traduction assermentée.",
+      "keywords": [
+        "apostille",
+        "traduction",
+        "document"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "الأبوستيل وترجمة الوثائق",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بالأبوستيل على الوثائق الهولندية والمغربية وبالترجمة المحلفة.",
+      "keywords": [
+        "أبوستيل",
+        "ترجمة",
+        "وثيقة"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

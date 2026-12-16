@@ -1,0 +1,495 @@
+{
+  "review": {
+    "author": "ed-fixture-author",
+    "approver": "ed-fixture-reviewer",
+    "approved_at": "2026-11-02"
+  },
+  "terms": [
+    {
+      "term": "لاكارط",
+      "lang": "ary",
+      "canonical_key": "national_id",
+      "kind": "transliteration"
+    },
+    {
+      "term": "lakart",
+      "lang": "ary",
+      "canonical_key": "national_id",
+      "kind": "transliteration"
+    },
+    {
+      "term": "célibat",
+      "lang": "fr",
+      "canonical_key": "single_status",
+      "kind": "synonym"
+    },
+    {
+      "term": "célibataire",
+      "lang": "fr",
+      "canonical_key": "single_status",
+      "kind": "synonym"
+    },
+    {
+      "term": "العزوبة",
+      "lang": "ar",
+      "canonical_key": "single_status",
+      "kind": "synonym"
+    },
+    {
+      "term": "ongehuwd",
+      "lang": "nl",
+      "canonical_key": "single_status",
+      "kind": "synonym"
+    },
+    {
+      "term": "adoul",
+      "lang": "fr",
+      "canonical_key": "adoul",
+      "kind": "synonym"
+    },
+    {
+      "term": "adoul",
+      "lang": "nl",
+      "canonical_key": "adoul",
+      "kind": "synonym"
+    },
+    {
+      "term": "adoul",
+      "lang": "en",
+      "canonical_key": "adoul",
+      "kind": "synonym"
+    },
+    {
+      "term": "العدول",
+      "lang": "ar",
+      "canonical_key": "adoul",
+      "kind": "synonym"
+    },
+    {
+      "term": "عدول",
+      "lang": "ar",
+      "canonical_key": "adoul",
+      "kind": "synonym"
+    },
+    {
+      "term": "l3doul",
+      "lang": "ary",
+      "canonical_key": "adoul",
+      "kind": "transliteration"
+    },
+    {
+      "term": "exequatur",
+      "lang": "fr",
+      "canonical_key": "exequatur",
+      "kind": "synonym"
+    },
+    {
+      "term": "exequatur",
+      "lang": "nl",
+      "canonical_key": "exequatur",
+      "kind": "synonym"
+    },
+    {
+      "term": "exequatur",
+      "lang": "en",
+      "canonical_key": "exequatur",
+      "kind": "synonym"
+    },
+    {
+      "term": "التذييل بالصيغة التنفيذية",
+      "lang": "ar",
+      "canonical_key": "exequatur",
+      "kind": "synonym"
+    },
+    {
+      "term": "immatriculation",
+      "lang": "fr",
+      "canonical_key": "consular_card",
+      "kind": "synonym"
+    },
+    {
+      "term": "consulaire inschrijving",
+      "lang": "nl",
+      "canonical_key": "consular_card",
+      "kind": "synonym"
+    },
+    {
+      "term": "التسجيل القنصلي",
+      "lang": "ar",
+      "canonical_key": "consular_card",
+      "kind": "synonym"
+    },
+    {
+      "term": "consular registration",
+      "lang": "en",
+      "canonical_key": "consular_card",
+      "kind": "synonym"
+    },
+    {
+      "term": "getrouwd",
+      "lang": "nl",
+      "canonical_key": "marriage",
+      "kind": "synonym"
+    },
+    {
+      "term": "familieboekje",
+      "lang": "nl",
+      "canonical_key": "family_booklet",
+      "kind": "synonym"
+    },
+    {
+      "term": "livret de famille",
+      "lang": "fr",
+      "canonical_key": "family_booklet",
+      "kind": "synonym"
+    },
+    {
+      "term": "الدفتر العائلي",
+      "lang": "ar",
+      "canonical_key": "family_booklet",
+      "kind": "synonym"
+    },
+    {
+      "term": "الكناش",
+      "lang": "ary",
+      "canonical_key": "family_booklet",
+      "kind": "transliteration"
+    },
+    {
+      "term": "kounach",
+      "lang": "ary",
+      "canonical_key": "family_booklet",
+      "kind": "transliteration"
+    },
+    {
+      "term": "levensbewijs",
+      "lang": "nl",
+      "canonical_key": "life_certificate",
+      "kind": "synonym"
+    },
+    {
+      "term": "certificat de vie",
+      "lang": "fr",
+      "canonical_key": "life_certificate",
+      "kind": "synonym"
+    },
+    {
+      "term": "شهادة الحياة",
+      "lang": "ar",
+      "canonical_key": "life_certificate",
+      "kind": "synonym"
+    },
+    {
+      "term": "pensioen",
+      "lang": "nl",
+      "canonical_key": "pension",
+      "kind": "synonym"
+    },
+    {
+      "term": "retraite",
+      "lang": "fr",
+      "canonical_key": "pension",
+      "kind": "synonym"
+    },
+    {
+      "term": "التقاعد",
+      "lang": "ar",
+      "canonical_key": "pension",
+      "kind": "synonym"
+    },
+    {
+      "term": "لاروطريت",
+      "lang": "ary",
+      "canonical_key": "pension",
+      "kind": "transliteration"
+    },
+    {
+      "term": "overlijden",
+      "lang": "nl",
+      "canonical_key": "death",
+      "kind": "synonym"
+    },
+    {
+      "term": "overleden",
+      "lang": "nl",
+      "canonical_key": "death",
+      "kind": "synonym"
+    },
+    {
+      "term": "décès",
+      "lang": "fr",
+      "canonical_key": "death",
+      "kind": "synonym"
+    },
+    {
+      "term": "الوفاة",
+      "lang": "ar",
+      "canonical_key": "death",
+      "kind": "synonym"
+    },
+    {
+      "term": "المتوفى",
+      "lang": "ar",
+      "canonical_key": "death",
+      "kind": "synonym"
+    },
+    {
+      "term": "الميت",
+      "lang": "ary",
+      "canonical_key": "death",
+      "kind": "transliteration"
+    },
+    {
+      "term": "lmayt",
+      "lang": "ary",
+      "canonical_key": "death",
+      "kind": "transliteration"
+    },
+    {
+      "term": "mayt",
+      "lang": "ary",
+      "canonical_key": "death",
+      "kind": "transliteration"
+    },
+    {
+      "term": "مات",
+      "lang": "ary",
+      "canonical_key": "death",
+      "kind": "transliteration"
+    },
+    {
+      "term": "repatriering",
+      "lang": "nl",
+      "canonical_key": "repatriation",
+      "kind": "synonym"
+    },
+    {
+      "term": "rapatriement",
+      "lang": "fr",
+      "canonical_key": "repatriation",
+      "kind": "synonym"
+    },
+    {
+      "term": "نقل الجثمان",
+      "lang": "ar",
+      "canonical_key": "repatriation",
+      "kind": "synonym"
+    },
+    {
+      "term": "echtscheiding",
+      "lang": "nl",
+      "canonical_key": "divorce",
+      "kind": "synonym"
+    },
+    {
+      "term": "scheiding",
+      "lang": "nl",
+      "canonical_key": "divorce",
+      "kind": "synonym"
+    },
+    {
+      "term": "divorce",
+      "lang": "fr",
+      "canonical_key": "divorce",
+      "kind": "synonym"
+    },
+    {
+      "term": "الطلاق",
+      "lang": "ar",
+      "canonical_key": "divorce",
+      "kind": "synonym"
+    },
+    {
+      "term": "tla9",
+      "lang": "ary",
+      "canonical_key": "divorce",
+      "kind": "transliteration"
+    },
+    {
+      "term": "nationaliteit",
+      "lang": "nl",
+      "canonical_key": "nationality",
+      "kind": "synonym"
+    },
+    {
+      "term": "nationalité",
+      "lang": "fr",
+      "canonical_key": "nationality",
+      "kind": "synonym"
+    },
+    {
+      "term": "الجنسية",
+      "lang": "ar",
+      "canonical_key": "nationality",
+      "kind": "synonym"
+    },
+    {
+      "term": "jinsiya",
+      "lang": "ary",
+      "canonical_key": "nationality",
+      "kind": "transliteration"
+    },
+    {
+      "term": "legalisatie",
+      "lang": "nl",
+      "canonical_key": "signature_legalisation",
+      "kind": "synonym"
+    },
+    {
+      "term": "légalisation",
+      "lang": "fr",
+      "canonical_key": "signature_legalisation",
+      "kind": "synonym"
+    },
+    {
+      "term": "المصادقة على الإمضاء",
+      "lang": "ar",
+      "canonical_key": "signature_legalisation",
+      "kind": "synonym"
+    },
+    {
+      "term": "تصحيح الإمضاء",
+      "lang": "ary",
+      "canonical_key": "signature_legalisation",
+      "kind": "transliteration"
+    },
+    {
+      "term": "tas7i7",
+      "lang": "ary",
+      "canonical_key": "signature_legalisation",
+      "kind": "transliteration"
+    },
+    {
+      "term": "apostille",
+      "lang": "nl",
+      "canonical_key": "apostille",
+      "kind": "synonym"
+    },
+    {
+      "term": "apostille",
+      "lang": "fr",
+      "canonical_key": "apostille",
+      "kind": "synonym"
+    },
+    {
+      "term": "أبوستيل",
+      "lang": "ar",
+      "canonical_key": "apostille",
+      "kind": "synonym"
+    },
+    {
+      "term": "تزاد",
+      "lang": "ary",
+      "canonical_key": "birth",
+      "kind": "transliteration"
+    },
+    {
+      "term": "zadat",
+      "lang": "ary",
+      "canonical_key": "birth",
+      "kind": "transliteration"
+    },
+    {
+      "term": "geboren",
+      "lang": "nl",
+      "canonical_key": "birth",
+      "kind": "synonym"
+    },
+    {
+      "term": "baspor",
+      "lang": "ary",
+      "canonical_key": "passport",
+      "kind": "transliteration"
+    },
+    {
+      "term": "passpor",
+      "lang": "ary",
+      "canonical_key": "passport",
+      "kind": "transliteration"
+    },
+    {
+      "term": "lakarte",
+      "lang": "ary",
+      "canonical_key": "national_id",
+      "kind": "transliteration"
+    },
+    {
+      "term": "لاكارت",
+      "lang": "ary",
+      "canonical_key": "national_id",
+      "kind": "transliteration"
+    },
+    {
+      "term": "tzadt",
+      "lang": "ary",
+      "canonical_key": "birth",
+      "kind": "synonym"
+    },
+    {
+      "term": "tzadet",
+      "lang": "ary",
+      "canonical_key": "birth",
+      "kind": "synonym"
+    },
+    {
+      "term": "تزادت",
+      "lang": "ary",
+      "canonical_key": "birth",
+      "kind": "synonym"
+    },
+    {
+      "term": "zawaj",
+      "lang": "ary",
+      "canonical_key": "marriage",
+      "kind": "transliteration"
+    },
+    {
+      "term": "nzowej",
+      "lang": "ary",
+      "canonical_key": "marriage",
+      "kind": "synonym"
+    },
+    {
+      "term": "نتزوج",
+      "lang": "ary",
+      "canonical_key": "marriage",
+      "kind": "synonym"
+    },
+    {
+      "term": "تزوج",
+      "lang": "ar",
+      "canonical_key": "marriage",
+      "kind": "synonym"
+    },
+    {
+      "term": "jensiya",
+      "lang": "ary",
+      "canonical_key": "nationality",
+      "kind": "transliteration"
+    },
+    {
+      "term": "talaq",
+      "lang": "ary",
+      "canonical_key": "divorce",
+      "kind": "transliteration"
+    },
+    {
+      "term": "طلاق",
+      "lang": "ar",
+      "canonical_key": "divorce",
+      "kind": "synonym"
+    },
+    {
+      "term": "twffa",
+      "lang": "ary",
+      "canonical_key": "death",
+      "kind": "transliteration"
+    },
+    {
+      "term": "توفي",
+      "lang": "ar",
+      "canonical_key": "death",
+      "kind": "synonym"
+    }
+  ]
+}

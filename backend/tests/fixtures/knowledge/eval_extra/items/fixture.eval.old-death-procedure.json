@@ -1,0 +1,52 @@
+{
+  "item_id": "fixture.eval.old-death-procedure",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "death"
+  ],
+  "status": "withdrawn",
+  "version": 1,
+  "review_due_at": "2026-11-10",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Repatriering (vervangen testitem)",
+      "body": "Fictief testitem, geen officiele informatie. Ingetrokken testitem over overlijden en repatriering; vervangen door een nieuwer testitem.",
+      "keywords": [
+        "overlijden",
+        "repatriering"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Rapatriement (élément de test remplacé)",
+      "body": "Element de test fictif, sans information officielle. Élément retiré sur le décès et le rapatriement, remplacé par un élément plus récent.",
+      "keywords": [
+        "décès",
+        "rapatriement"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  },
+  "superseded_by": "fixture.eval.death-repatriation"
+}

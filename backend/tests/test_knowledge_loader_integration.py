@@ -153,10 +153,19 @@ def test_published_content_is_searchable_by_the_app_role(
     _publish(_bundle(), editorial, migrations_factory)
 
     def search(query: str, langs: list[str]) -> list[str]:
+        words = query.split()
         with app_engine.connect() as conn:
             rows = conn.execute(
-                sa.text("SELECT item_id FROM marocassist.knowledge_search(:q, :l, 'NL')"),
-                {"q": query, "l": langs},
+                sa.text(
+                    "SELECT item_id FROM marocassist.knowledge_search("
+                    "CAST(:t AS text[]), CAST(:g AS integer[]), CAST(:c AS integer[]), :l, 'NL')"
+                ),
+                {
+                    "t": words,
+                    "g": list(range(1, len(words) + 1)),
+                    "c": [1] * len(words),
+                    "l": langs,
+                },
             )
             return [r.item_id for r in rows]
 

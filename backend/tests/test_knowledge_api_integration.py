@@ -30,6 +30,7 @@ VALID = Path(__file__).parent / "fixtures" / "knowledge" / "valid"
 TODAY = date(2026, 11, 21)
 PASSPORT = "fixture.passport-renewal"
 WITHDRAWN = "fixture.old-passport-procedure"
+VISIT = "fixture.consulate-visit"  # scoped to nl-rotterdam
 FEE = "fee.passport_renewal.adult"
 CARD_FEE = "fee.consular_card.adult"
 
@@ -165,7 +166,18 @@ def test_search_returns_titles_snippets_and_source_cards(
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert set(body) == {"langs", "detected_lang", "results"}  # the query is not echoed
+    # The query is not echoed.
+    assert set(body) == {
+        "langs",
+        "detected_lang",
+        "results",
+        "match",
+        "consulate",
+        "consulate_from_query",
+    }
+    assert body["match"] == "direct"
+    assert body["consulate"] is None
+    assert body["consulate_from_query"] is False
     best = body["results"][0]
     assert best["item_id"] == PASSPORT
     assert best["title"] and best["snippet"]
@@ -174,6 +186,36 @@ def test_search_returns_titles_snippets_and_source_cards(
     assert best["sources"][0]["url"].startswith("https://")
     assert best["sources"][0]["badge"] == "official"
     assert WITHDRAWN not in [r["item_id"] for r in body["results"]]
+
+
+@pytest.mark.usefixtures("published")
+def test_search_without_a_direct_match_says_so_and_names_the_consulate(
+    client: TestClient, owner: tuple[str, dict[str, str]]
+) -> None:
+    """KB-3: an out-of-scope question gets `no_direct_match` and at most
+    three partial suggestions; a consulate named in the question becomes the
+    filter and is reported back."""
+    tenant, headers = owner
+    unrelated = client.post(
+        f"{_base(tenant)}/search", json={"q": "visum schengen aanvragen"}, headers=headers
+    ).json()
+    assert unrelated["match"] == "no_direct_match"
+    assert len(unrelated["results"]) <= 3
+    assert all(r["partial"] for r in unrelated["results"])
+    # KB-3.6: a Dutch identity document is out of scope, with no results.
+    dutch = client.post(
+        f"{_base(tenant)}/search", json={"q": "nederlands paspoort verlengen"}, headers=headers
+    ).json()
+    assert dutch["match"] == "out_of_scope"
+    assert dutch["results"] == []
+    named = client.post(
+        f"{_base(tenant)}/search",
+        json={"q": "consulaat utrecht bezoek", "consulate": "nl-rotterdam"},
+        headers=headers,
+    ).json()
+    assert named["consulate"] == "nl-utrecht"
+    assert named["consulate_from_query"] is True
+    assert VISIT not in [r["item_id"] for r in named["results"]]
 
 
 @pytest.mark.usefixtures("published")
@@ -406,6 +448,7 @@ def test_the_knowledge_functions_are_not_executable_by_public(admin: Engine) -> 
     names = {r.proname: r.public_exec for r in rows}
     assert set(names) == {
         "knowledge_search",
+        "knowledge_search_fuzzy",
         "knowledge_expand_terms",
         "knowledge_items",
         "knowledge_facts",

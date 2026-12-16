@@ -1,0 +1,70 @@
+{
+  "item_id": "fixture.eval.life-certificate",
+  "kind": "procedure",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "attestation"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-04-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Levensbewijs en andere consulaire attesten",
+      "body": "Fictief testitem, geen officiele informatie. Over het levensbewijs (certificat de vie), bijvoorbeeld voor een pensioen, en over andere attesten van het consulaat.",
+      "keywords": [
+        "levensbewijs",
+        "attest",
+        "pensioen",
+        "certificat de vie"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Certificat de vie et autres attestations consulaires",
+      "body": "Element de test fictif, sans information officielle. Il porte sur le certificat de vie, par exemple pour une retraite, et sur d'autres attestations délivrées par le consulat.",
+      "keywords": [
+        "certificat de vie",
+        "attestation",
+        "retraite"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "شهادة الحياة وشهادات قنصلية أخرى",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بشهادة الحياة، مثلا من أجل التقاعد، وبشهادات أخرى تسلمها القنصلية.",
+      "keywords": [
+        "شهادة الحياة",
+        "شهادة",
+        "التقاعد"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

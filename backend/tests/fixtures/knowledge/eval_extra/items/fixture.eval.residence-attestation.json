@@ -1,0 +1,67 @@
+{
+  "item_id": "fixture.eval.residence-attestation",
+  "kind": "explanation",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "attestation"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2026-09-30",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Attest van verblijf",
+      "body": "Fictief testitem, geen officiele informatie. Dit testitem heeft een verlopen controledatum. Over een attest van verblijf of woonplaats.",
+      "keywords": [
+        "attest",
+        "verblijf",
+        "woonplaats"
+      ],
+      "lang_status": "published",
+      "verified_at": "2025-10-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2025-10-02"
+      }
+    },
+    "fr": {
+      "title": "Attestation de résidence",
+      "body": "Element de test fictif, sans information officielle. Sa date de contrôle est dépassée. Il porte sur l'attestation de résidence.",
+      "keywords": [
+        "attestation de résidence",
+        "résidence"
+      ],
+      "lang_status": "published",
+      "verified_at": "2025-10-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2025-10-02"
+      }
+    },
+    "ar": {
+      "title": "شهادة السكنى",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. انتهى تاريخ مراجعته. يتعلق بشهادة السكنى.",
+      "keywords": [
+        "شهادة السكنى",
+        "السكنى"
+      ],
+      "lang_status": "published",
+      "verified_at": "2025-10-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2025-10-02"
+      }
+    }
+  }
+}

@@ -1,0 +1,2160 @@
+{
+ "about": "KB-1b: the 150 evaluation questions of docs/knowledge/SEARCH_EVALUATION_PLAN.md section 5, unchanged. Expected items are derived from item_services and consulate_items; a service with no item in the corpus under test makes the question 'no_data' for that run. Test data only.",
+ "today": "2026-11-21",
+ "item_services": {
+  "passport": [
+   "fixture.eval.passport-renewal"
+  ],
+  "cnie": [
+   "fixture.eval.national-id-card"
+  ],
+  "consular_registration": [
+   "fixture.eval.consular-card"
+  ],
+  "birth": [
+   "fixture.eval.birth-registration"
+  ],
+  "marriage": [
+   "fixture.eval.marriage-registration"
+  ],
+  "power_of_attorney": [
+   "fixture.eval.power-of-attorney"
+  ],
+  "divorce_civil_status": [
+   "fixture.eval.divorce-recognition",
+   "fixture.eval.civil-status-records"
+  ],
+  "nationality": [
+   "fixture.eval.nationality-certificate"
+  ],
+  "legalisation": [
+   "fixture.eval.signature-legalisation",
+   "fixture.eval.apostille"
+  ],
+  "attestations": [
+   "fixture.eval.life-certificate",
+   "fixture.eval.residence-attestation"
+  ],
+  "death_repatriation": [
+   "fixture.eval.death-repatriation"
+  ]
+ },
+ "consulate_items": {
+  "nl-rotterdam": "fixture.eval.consulate-visit",
+  "nl-amsterdam": "fixture.eval.consulate-amsterdam",
+  "nl-utrecht": "fixture.eval.consulate-utrecht",
+  "nl-den-bosch": "fixture.eval.consulate-den-bosch"
+ },
+ "cases": [
+  {
+   "id": "nl-01",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "hoe verleng ik mijn marokkaanse paspoort",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-02",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "paspoort vernieuwen consulaat",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-03",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "paspoord verlengen marokko",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "Y"
+   ]
+  },
+  {
+   "id": "nl-04",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "wat kost een marokkaans paspoort",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "F"
+   ]
+  },
+  {
+   "id": "nl-05",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "paspoort aanvragen voor mijn baby",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-06",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "moet ik een afspraak maken voor mijn paspoort",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-07",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "CNIE aanvragen",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "nl-08",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "marokkaanse id kaart verlopen wat nu",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-09",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "pasfoto eisen marokkaanse identiteitskaart",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-10",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "indentiteitskaart vernieuwen",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "Y"
+   ]
+  },
+  {
+   "id": "nl-11",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "inschrijven bij het marokkaanse consulaat",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-12",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "bewijs van consulaire inschrijving",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "nl-13",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "geboorte kind laten registreren in marokko",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-14",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "baby geboren in nederland marokkaanse papieren",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-15",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "geboorteakte laten overschrijven consulaat",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "nl-16",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "getrouwd bij de gemeente moet ik dat melden bij marokko",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-17",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "trouwen bij het consulaat met adoul",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "nl-18",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "bewijs ongehuwd zijn voor trouwen in marokko",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-19",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "scheiding in nederland erkennen in marokko",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-20",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "familieboekje kwijt",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-21",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "uittreksel geboorteakte marokko aanvragen",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-22",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "bewijs marokkaanse nationaliteit",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-23",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "marokkaanse nationaliteit kind via moeder",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-24",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "handtekening legaliseren bij consulaat",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-25",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "apostille nederlandse geboorteakte voor marokko",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-26",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "marokkaanse akte vertalen voor de gemeente",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-27",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "volmacht voor familie in marokko",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-28",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "volmacht huis verkopen marokko",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-29",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "levensbewijs voor pensioen marokko",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-30",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "overleden vader begraven in marokko",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-31",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "lichaam overbrengen naar marokko papieren",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-32",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "overlijden doorgeven aan consulaat",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "nl-33",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "adres consulaat amsterdam",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-amsterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "nl-34",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "consulaat rotterdam waar is het",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-rotterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "nl-35",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "openingstijden consulaat den bosch",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-den-bosch",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "nl-36",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "telefoonnummer marokkaans consulaat utrecht",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-utrecht",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "nl-37",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "paspoort en identiteitskaart tegelijk aanvragen",
+   "services": [
+    "passport",
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "nl-38",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "kind geboren paspoort en inschrijving regelen",
+   "services": [
+    "birth",
+    "passport",
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "nl-39",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "nederlands paspoort verlengen bij gemeente",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "nl-40",
+   "lang": "nl",
+   "script": "latin",
+   "ui_lang": "nl",
+   "query": "visum marokko voor nederlandse partner",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "fr-01",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "renouveler passeport marocain aux Pays-Bas",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-02",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "prix du passeport biométrique",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "F"
+   ]
+  },
+  {
+   "id": "fr-03",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "pasport marocain enfant mineur",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "Y"
+   ]
+  },
+  {
+   "id": "fr-04",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "rendez-vous consulat pour passeport",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-05",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "demande CNIE au consulat",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-06",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "renouvellement carte nationale photos",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-07",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "carte nationale perdue à l'étranger",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-08",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "immatriculation consulaire documents",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-09",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "certificat d'immatriculation",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-10",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "transcription acte de naissance au consulat",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-11",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "déclarer la naissance de mon fils",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-12",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "enfant de mère marocaine et père néerlandais",
+   "services": [
+    "birth",
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "fr-13",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "transcrire un mariage civil néerlandais",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-14",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "acte de mariage adoulaire au consulat",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-15",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "certificat de célibat",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-16",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "divorce prononcé aux Pays-Bas exequatur",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-17",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "duplicata livret de famille",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-18",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "copie intégrale acte de naissance",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-19",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "certificat de nationalité marocaine",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-20",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "légalisation de signature",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-21",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "copie certifiée conforme",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-22",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "apostille document néerlandais pour le Maroc",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-23",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "procuration pour vendre un terrain",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-24",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "procuraton consulat modèle",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "Y"
+   ]
+  },
+  {
+   "id": "fr-25",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "certificat de vie retraite",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-26",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "attestation de résidence consulat",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-27",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "rapatriement du corps au Maroc",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-28",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "autorisation de transfert de dépouille",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "fr-29",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "transcription du décès au consulat",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-30",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "frais de rapatriement famille démunie",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "fr-31",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "adresse consulat général Utrecht",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-utrecht",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "fr-32",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "consulat de Rotterdam à Schiedam",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-rotterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "fr-33",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "horaires consulat Amsterdam",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-amsterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "fr-34",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "passeport et CNIE pour mon enfant",
+   "services": [
+    "passport",
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "fr-35",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "visa Schengen pour les Pays-Bas",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "fr-36",
+   "lang": "fr",
+   "script": "latin",
+   "ui_lang": "fr",
+   "query": "échange permis de conduire marocain",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "ar-01",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تجديد جواز السفر المغربي في هولندا",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-02",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "كم رسوم جواز السفر البيومتري",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "F"
+   ]
+  },
+  {
+   "id": "ar-03",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "جواز سفر لطفل قاصر",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-04",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "موعد القنصلية لجواز السفر",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-05",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "البطاقة الوطنية للتعريف الإلكترونية",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-06",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الوثائق المطلوبة لتجديد البطاقة الوطنية",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-07",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "ضياع البطاقة الوطنية",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-08",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "التسجيل القنصلي",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-09",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة التسجيل القنصلي",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-10",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تسجيل ولادة طفل في القنصلية",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-11",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "نسخ رسم الولادة الهولندي",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-12",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تسجيل عقد الزواج المدني",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-13",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "عقد الزواج العدلي في القنصلية",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-14",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة العزوبة",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-15",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الاعتراف بحكم الطلاق الأجنبي",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-16",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "نسخة ثانية من الدفتر العائلي",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-17",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "نسخة كاملة من رسم الولادة",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-18",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة الجنسية المغربية",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-19",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "جنسية طفل من أم مغربية",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-20",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "المصادقة على الإمضاء",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-21",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الأبوستيل لوثيقة هولندية",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-22",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "ترجمة وثيقة مغربية للبلدية",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-23",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "وكالة لبيع عقار في المغرب",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-24",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "وكاله في القنصليه",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "Y"
+   ]
+  },
+  {
+   "id": "ar-25",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة الحياة للتقاعد",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-26",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة السكنى",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-27",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "نقل جثمان متوفى إلى المغرب",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-28",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "رخصة نقل الجثة للدفن",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ar-29",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تسجيل الوفاة في القنصلية",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ar-30",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "عنوان القنصلية العامة في أمستردام",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-amsterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "ar-31",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "القنصلية المغربية في روتردام",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-rotterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "ar-32",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "مواعيد عمل القنصلية في أوتريخت",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-utrecht",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "ar-33",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "رقم هاتف قنصلية دن بوش",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-den-bosch",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "ar-34",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "جواز السفر والبطاقة الوطنية معا",
+   "services": [
+    "passport",
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "ar-35",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تأشيرة شنغن",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "ar-36",
+   "lang": "ar",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "رخصة السياقة المغربية في هولندا",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  },
+  {
+   "id": "ary-01",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "kifach njadded l passport",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-02",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "chhal kaykllef l passport",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "D",
+    "F"
+   ]
+  },
+  {
+   "id": "ary-03",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "passport l weldi sghir",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-04",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "rendez-vous dyal l consulat l passport",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-05",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "bghit ndir la carte nationale",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-06",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "la carte salat lia chno ndir",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-07",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "tswira dyal la carte",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-08",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "kifach ntsajjel f l consulat",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-09",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "zadat lia bent kifach nsjjelha",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-10",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "tzawwejt f hollanda bghit nsjjel zwaj",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-11",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "3a9d zwaj 3nd l3doul f l consulat",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-12",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "tla9t f hollanda wach khassni ndir chi haja f lmghrib",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-13",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "kounach dyal l3ayla daye3",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-14",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "chahadat l jinsiya",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-15",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "tas7i7 l imda",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-16",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "wakala l khouya bach ybi3 l ard",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-17",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "chahadat l 7ayat dyal retraite",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-18",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "bghina nddiw l mayt l lblad",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "D"
+   ]
+  },
+  {
+   "id": "ary-19",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "fin kayn l consulat f utrecht",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-utrecht",
+   "types": [
+    "D",
+    "C"
+   ]
+  },
+  {
+   "id": "ary-20",
+   "lang": "ary",
+   "script": "latin",
+   "ui_lang": "ar",
+   "query": "consulat dyal rotterdam fin wla",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-rotterdam",
+   "types": [
+    "D",
+    "C"
+   ]
+  },
+  {
+   "id": "ary-21",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "كيفاش نجدد الباسبور",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-22",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شحال كيسوا الباسبور",
+   "services": [
+    "passport"
+   ],
+   "consulate": null,
+   "types": [
+    "F"
+   ]
+  },
+  {
+   "id": "ary-23",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "بغيت ندير لاكارط",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ary-24",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "لاكارط ديالي سالات",
+   "services": [
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-25",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "كيفاش نتسجل فالقنصلية",
+   "services": [
+    "consular_registration"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-26",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تزاد ليا ولد كيفاش نسجلو",
+   "services": [
+    "birth"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-27",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تزوجت فهولندا خاصني نسجل الزواج",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-28",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "العدول فالقنصلية",
+   "services": [
+    "marriage"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ary-29",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الطلاق ديال هولندا واش كيتقبل فالمغرب",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-30",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "ضاع ليا الكناش",
+   "services": [
+    "divorce_civil_status"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ary-31",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الجنسية لولادي من مي مغربية",
+   "services": [
+    "nationality"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-32",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "تصحيح الإمضاء فالقنصلية",
+   "services": [
+    "legalisation"
+   ],
+   "consulate": null,
+   "types": [
+    "S"
+   ]
+  },
+  {
+   "id": "ary-33",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "بغيت نعطي الوكالة لختي",
+   "services": [
+    "power_of_attorney"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-34",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "شهادة الحياة ديال لاروطريت",
+   "services": [
+    "attestations"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-35",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "مات بابا بغينا ندفنوه فالبلاد",
+   "services": [
+    "death_repatriation"
+   ],
+   "consulate": null,
+   "types": [
+    "T"
+   ]
+  },
+  {
+   "id": "ary-36",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "القنصلية ديال أمستردام فين جات",
+   "services": [
+    "consulate"
+   ],
+   "consulate": "nl-amsterdam",
+   "types": [
+    "C"
+   ]
+  },
+  {
+   "id": "ary-37",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الباسبور ولاكارط بجوج",
+   "services": [
+    "passport",
+    "cnie"
+   ],
+   "consulate": null,
+   "types": [
+    "M"
+   ]
+  },
+  {
+   "id": "ary-38",
+   "lang": "ary",
+   "script": "arabic",
+   "ui_lang": "ar",
+   "query": "الفيزا ديال هولندا",
+   "services": [
+    "none"
+   ],
+   "consulate": null,
+   "types": [
+    "N"
+   ]
+  }
+ ]
+}

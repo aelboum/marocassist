@@ -119,6 +119,7 @@ class Corpus:
         country: list[str] | None = None,
         kind: str = "procedure",
         lang_status: str = "published",
+        topics: list[str] | None = None,
     ) -> str:
         item_id = f"{self.p}.{name}"
         _insert(
@@ -130,7 +131,7 @@ class Corpus:
                 "rights_class": "R1",
                 "country_scope": country or ["NL"],
                 "consulate_scope": consulates or [],
-                "topic_keys": ["passport"],
+                "topic_keys": topics if topics is not None else ["passport"],
                 "status": status,
                 "version": 1,
                 "review_due_at": review_due or TODAY + timedelta(days=180),
@@ -166,7 +167,22 @@ class Corpus:
         _insert(conn, "knowledge_citations", {"item_id": item_id, "source_id": self.source})
         return item_id
 
+    def key(self, name: str) -> str:
+        """A canonical key private to this corpus."""
+        return f"{name}_{self.p}"
+
+    def term(self, conn: Connection, lang: str, term: str, key: str) -> None:
+        _insert(
+            conn,
+            "knowledge_terms",
+            {"term": term, "lang": lang, "canonical_key": key, "kind": "synonym"},
+        )
+
     def remove(self, conn: Connection) -> None:
+        conn.execute(
+            sa.text("DELETE FROM marocassist.knowledge_terms WHERE canonical_key LIKE :k"),
+            {"k": f"%\\_{self.p}"},
+        )
         conn.execute(
             sa.text("DELETE FROM marocassist.knowledge_items WHERE item_id LIKE :p"),
             {"p": f"{self.p}.%"},
@@ -202,16 +218,47 @@ def _search(
     kinds: list[str] | None = None,
     limit: int = 6,
 ) -> list[Any]:
+    """Every whitespace-separated token of `query` required, sent to SQL
+    as it is (no Python cleaning), one group per token."""
+    tokens = query.split()
+    return _search_groups(
+        engine,
+        tokens,
+        list(range(1, len(tokens) + 1)),
+        [1] * len(tokens),
+        langs,
+        country=country,
+        consulate=consulate,
+        kinds=kinds,
+        limit=limit,
+    )
+
+
+def _search_groups(
+    engine: Engine,
+    terms: list[str],
+    groups: list[int],
+    clauses: list[int],
+    langs: list[str],
+    *,
+    country: str = "NL",
+    consulate: str | None = None,
+    kinds: list[str] | None = None,
+    limit: int = 6,
+) -> list[Any]:
     with engine.connect() as conn:
         return list(
             conn.execute(
                 sa.text(
                     "SELECT * FROM marocassist.knowledge_search("
-                    ":q, CAST(:langs AS text[]), :country, :consulate,"
-                    " CAST(:kinds AS text[]), :limit)"
+                    "CAST(:terms AS text[]), CAST(:groups AS integer[]),"
+                    " CAST(:clauses AS integer[]), CAST(:langs AS text[]), :country,"
+                    " :consulate, CAST(:kinds AS text[]), :limit)"
                 ),
                 {
-                    "q": query,
+                    "terms": terms,
+                    "groups": groups,
+                    "clauses": clauses,
                     "langs": langs,
                     "country": country,
                     "consulate": consulate,
@@ -359,7 +406,7 @@ def test_normaliser_functions_are_immutable_with_a_fixed_search_path(admin: Engi
             sa.text(
                 "SELECT p.proname, p.provolatile, p.proconfig FROM pg_proc p "
                 "WHERE p.pronamespace = 'marocassist'::regnamespace "
-                "AND p.proname LIKE 'kn\\_%'"
+                "AND p.proname LIKE 'kn\\_%' AND p.prokind = 'f'"
             )
         ).all()
     assert {r.proname for r in rows} == {
@@ -474,6 +521,134 @@ def test_search_caps_results_and_chunks_per_item(
     assert len(_search(app_engine, "paspoort", ["nl"], limit=-5)) == 1
 
 
+# --- Migration 0004: grouped queries, term seeds, topic keys, trigram fallback ------
+
+
+def _ids_of(rows: list[Any]) -> set[str]:
+    return {r.item_id for r in rows}
+
+
+def test_a_grouped_query_needs_every_group_of_one_clause(
+    corpus: tuple[Corpus, Connection], app_engine: Engine
+) -> None:
+    """M-K2: (paspoort | volmacht) & consulaat is one clause of two groups,
+    not the `paspoort | (volmacht & consulaat)` a tsquery string would be."""
+    c, conn = corpus
+    passport = c.item(conn, "pp", {"nl": ("Paspoort", ["Het paspoort bij het consulaat."])})
+    proxy = c.item(conn, "proxy", {"nl": ("Volmacht", ["Een volmacht tekenen bij de notaris."])})
+    proxy_consulate = c.item(
+        conn, "proxyc", {"nl": ("Volmacht", ["Een volmacht tekenen op het consulaat."])}
+    )
+    conn.commit()
+
+    one_clause = _search_groups(
+        app_engine, ["paspoort", "volmacht", "consulaat"], [1, 1, 2], [1, 1, 1], ["nl"]
+    )
+    assert _ids_of(one_clause) & {passport, proxy, proxy_consulate} == {passport, proxy_consulate}
+    two_clauses = _search_groups(
+        app_engine, ["paspoort", "consulaat", "notaris"], [1, 2, 3], [1, 1, 2], ["nl"]
+    )
+    assert _ids_of(two_clauses) & {passport, proxy, proxy_consulate} == {passport, proxy}
+    # A multi-word alternative is a phrase: its words in this order.
+    phrase = _search_groups(app_engine, ["volmacht tekenen"], [1], [1], ["nl"])
+    assert _ids_of(phrase) >= {proxy, proxy_consulate}
+    reversed_phrase = _search_groups(app_engine, ["tekenen volmacht"], [1], [1], ["nl"])
+    assert not _ids_of(reversed_phrase) & {proxy, proxy_consulate}
+
+
+def test_malformed_or_oversized_grouped_queries_match_nothing(
+    corpus: tuple[Corpus, Connection], app_engine: Engine
+) -> None:
+    """T-6: arrays of different lengths, or more than 256 terms, match
+    nothing rather than a shortened query."""
+    c, conn = corpus
+    item = c.item(conn, "pp", {"nl": ("Paspoort", ["Het paspoort bij het consulaat."])})
+    conn.commit()
+
+    assert _search_groups(app_engine, ["paspoort"], [1, 2], [1], ["nl"]) == []
+    assert _search_groups(app_engine, ["paspoort"], [1], [], ["nl"]) == []
+    fits = _search_groups(app_engine, ["paspoort"] * 256, [1] * 256, [1] * 256, ["nl"])
+    assert item in _ids_of(fits)
+    assert _search_groups(app_engine, ["paspoort"] * 257, [1] * 257, [1] * 257, ["nl"]) == []
+    assert _search_groups(app_engine, [], [], [], ["nl"]) == []
+
+
+def test_only_topic_keys_known_to_the_term_table_are_returned(
+    corpus: tuple[Corpus, Connection], app_engine: Engine
+) -> None:
+    """M-K5: the result carries the item's topic keys that a term names."""
+    c, conn = corpus
+    known, unknown = c.key("known"), c.key("unknown")
+    c.term(conn, "nl", f"zorbel{c.p}", known)
+    item = c.item(conn, "pp", {"nl": ("Paspoort", ["Het paspoort."])}, topics=[unknown, known])
+    conn.commit()
+
+    rows = [r for r in _search(app_engine, "paspoort", ["nl"]) if r.item_id == item]
+    assert rows
+    assert all(r.topic_keys == [known] for r in rows)
+
+
+def test_a_word_with_an_exact_seed_gets_no_trigram_seed(
+    corpus: tuple[Corpus, Connection], app_engine: Engine
+) -> None:
+    """M-K1: a word that is a term itself is not also joined to the keys of
+    its near-spellings; a word without an exact seed still is."""
+    c, conn = corpus
+    one, other = c.key("one"), c.key("other")
+    c.term(conn, "nl", "kwintelaar", one)
+    c.term(conn, "nl", "kwintelaars", other)
+    c.term(conn, "fr", "quintelier", one)
+    conn.commit()
+
+    with app_engine.connect() as app:
+        rows = app.execute(
+            sa.text(
+                "SELECT word, canonical_key, exact, term FROM marocassist.knowledge_expand_terms("
+                "CAST(:w AS text[]), CAST(:l AS text[]))"
+            ),
+            {"w": ["kwintelaar", "kwintelaer"], "l": ["fr"]},
+        ).all()
+    ours = [r for r in rows if r.canonical_key in {one, other}]
+    exact = {(r.canonical_key, r.exact) for r in ours if r.word == "kwintelaar"}
+    assert exact == {(one, True)}
+    near = {(r.canonical_key, r.exact) for r in ours if r.word == "kwintelaer"}
+    assert near == {(one, False), (other, False)}
+    # Expansions stay in the query languages; seed rows carry no term.
+    assert {r.term for r in ours if r.word == "kwintelaar"} == {None, "quintelier"}
+
+
+def test_the_trigram_fallback_finds_a_title_word_with_a_typo(
+    corpus: tuple[Corpus, Connection], app_engine: Engine
+) -> None:
+    """M-K4: word similarity against titles and keywords, one chunk per
+    item, the same filters as the full-text search."""
+    c, conn = corpus
+    item = c.item(
+        conn, "life", {"nl": ("Levensbewijs aanvragen", ["Eerste stap.", "Tweede stap."])}
+    )
+    gone = c.item(conn, "gone", {"nl": ("Levensbewijs", ["Oud."])}, status="withdrawn")
+    conn.commit()
+
+    def fuzzy(words: list[str], langs: list[str]) -> list[Any]:
+        with app_engine.connect() as app:
+            return list(
+                app.execute(
+                    sa.text(
+                        "SELECT * FROM marocassist.knowledge_search_fuzzy("
+                        "CAST(:w AS text[]), CAST(:l AS text[]), 'NL')"
+                    ),
+                    {"w": words, "l": langs},
+                )
+            )
+
+    rows = [r for r in fuzzy(["levensbewjis"], ["nl"]) if r.item_id.startswith(c.p)]
+    assert [(r.item_id, r.ordinal) for r in rows] == [(item, 0)]
+    assert gone not in _ids_of(rows)
+    assert not [r for r in fuzzy(["levensbewjis"], ["fr"]) if r.item_id.startswith(c.p)]
+    # Words shorter than five characters are not compared.
+    assert not [r for r in fuzzy(["levn"], ["nl"]) if r.item_id.startswith(c.p)]
+
+
 @pytest.mark.parametrize(
     "query",
     [
@@ -489,7 +664,8 @@ def test_search_caps_results_and_chunks_per_item(
     ],
 )
 def test_hostile_or_empty_queries_do_not_error(app_engine: Engine, query: str) -> None:
-    """T-5: websearch_to_tsquery never raises on raw input."""
+    """T-5: raw text reaches the SQL only as phrase terms; phraseto_tsquery
+    never raises on it."""
     rows = _search(app_engine, query, ["nl", "fr", "ar", "en"])
     assert len(rows) <= 6
 

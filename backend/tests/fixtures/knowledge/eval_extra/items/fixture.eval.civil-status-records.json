@@ -1,0 +1,74 @@
+{
+  "item_id": "fixture.eval.civil-status-records",
+  "kind": "explanation",
+  "rights_class": "R1",
+  "country_scope": [
+    "NL"
+  ],
+  "topic_keys": [
+    "civil_status"
+  ],
+  "status": "published",
+  "version": 1,
+  "review_due_at": "2027-10-31",
+  "citations": [
+    {
+      "source_id": "src-fixture-consulat-passport"
+    }
+  ],
+  "texts": {
+    "nl": {
+      "title": "Akten van de burgerlijke stand en het familieboekje",
+      "body": "Fictief testitem, geen officiele informatie. Over uittreksels en volledige afschriften van akten, zoals een geboorteakte, en over het Marokkaanse familieboekje (livret de famille), ook bij verlies.",
+      "keywords": [
+        "uittreksel",
+        "afschrift",
+        "geboorteakte",
+        "familieboekje",
+        "burgerlijke stand"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "fr": {
+      "title": "Actes d'état civil et livret de famille",
+      "body": "Element de test fictif, sans information officielle. Il porte sur les extraits et copies intégrales d'actes, comme l'acte de naissance, et sur le livret de famille, y compris son duplicata.",
+      "keywords": [
+        "copie intégrale",
+        "extrait",
+        "acte de naissance",
+        "livret de famille",
+        "duplicata"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    },
+    "ar": {
+      "title": "رسوم الحالة المدنية والدفتر العائلي",
+      "body": "عنصر اختبار وهمي بلا معلومات رسمية. يتعلق بنسخ رسوم الحالة المدنية مثل رسم الولادة، وبالدفتر العائلي ونسخته الثانية.",
+      "keywords": [
+        "نسخة كاملة",
+        "رسم الولادة",
+        "الدفتر العائلي",
+        "الحالة المدنية"
+      ],
+      "lang_status": "published",
+      "verified_at": "2026-11-01",
+      "review": {
+        "author": "ed-fixture-author",
+        "approver": "ed-fixture-reviewer",
+        "approved_at": "2026-11-02"
+      }
+    }
+  }
+}

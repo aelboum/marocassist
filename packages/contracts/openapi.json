@@ -909,6 +909,22 @@
       },
       "SearchOut": {
         "properties": {
+          "consulate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consulate"
+          },
+          "consulate_from_query": {
+            "default": false,
+            "title": "Consulate From Query",
+            "type": "boolean"
+          },
           "detected_lang": {
             "anyOf": [
               {
@@ -926,6 +942,16 @@
             },
             "title": "Langs",
             "type": "array"
+          },
+          "match": {
+            "default": "no_direct_match",
+            "enum": [
+              "direct",
+              "no_direct_match",
+              "out_of_scope"
+            ],
+            "title": "Match",
+            "type": "string"
           },
           "results": {
             "items": {

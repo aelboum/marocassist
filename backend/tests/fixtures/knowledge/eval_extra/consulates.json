@@ -1,0 +1,68 @@
+[
+  {
+    "code": "nl-amsterdam",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal Amsterdam",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      }
+    ]
+  },
+  {
+    "code": "nl-utrecht",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal Utrecht",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      }
+    ]
+  },
+  {
+    "code": "nl-den-bosch",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal 's-Hertogenbosch",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      }
+    ]
+  }
+]

@@ -147,6 +147,16 @@ class SearchOut(BaseModel):
     langs: list[str]
     detected_lang: str | None
     results: list[SearchResultOut]
+    # KB-3: "no_direct_match" when no result is a direct match (see
+    # retrieval.search); the results are then at most three weak
+    # suggestions, each marked `partial`, and must not be presented as
+    # answers.
+    # "out_of_scope" (KB-3.6): the question is about a Dutch document or
+    # register; there are no results.
+    match: Literal["direct", "no_direct_match", "out_of_scope"] = "no_direct_match"
+    # The consulate filter applied, and whether the query named it.
+    consulate: str | None = None
+    consulate_from_query: bool = False
 
 
 class ItemNotFoundError(LookupError):
@@ -343,6 +353,15 @@ def search(
         langs=list(result.query.langs),
         detected_lang=result.query.detected,
         results=results,
+        match=(
+            "out_of_scope"
+            if result.match == "out_of_scope"
+            else "direct"
+            if any(not r.partial for r in results)
+            else "no_direct_match"
+        ),
+        consulate=result.consulate,
+        consulate_from_query=result.consulate_from_query,
     )
 
 

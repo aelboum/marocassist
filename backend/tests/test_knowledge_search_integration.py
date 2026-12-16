@@ -152,7 +152,7 @@ def test_arabic_broken_plural_is_found_through_the_term_table() -> None:
     from marocassist.knowledge.fts import expand_terms, search_session
 
     with search_session() as session:
-        assert JAWAZ in expand_terms(session, [JAWAZAT], ["ar"])[JAWAZAT]
+        assert JAWAZ in expand_terms(session, [JAWAZAT], ["ar"]).expansions[JAWAZAT]
     assert PASSPORT in _search(JAWAZAT, ui_lang="ar")
 
 
@@ -161,8 +161,9 @@ def test_transliteration_variants_expand_by_trigram() -> None:
     from marocassist.knowledge.fts import expand_terms, search_session
 
     with search_session() as session:
-        expansions = expand_terms(session, ["kefala", "xy"], ["nl"])
-    assert expansions == {"kefala": ["kafala"]}
+        lookup = expand_terms(session, ["kefala", "xy"], ["nl"])
+    assert lookup.expansions == {"kefala": ["kafala"]}
+    assert lookup.keys == {"kefala": frozenset({"kafala"})}
 
 
 @pytest.mark.usefixtures("published")
@@ -172,15 +173,25 @@ def test_expansion_stays_in_the_query_languages() -> None:
     with search_session() as session:
         nl = expand_terms(session, ["paspoort"], ["nl"])
         both = expand_terms(session, ["paspoort"], ["nl", "fr"])
-    assert nl == {}
-    assert both == {"paspoort": ["passeport"]}
+    assert nl.expansions == {}
+    assert both.expansions == {"paspoort": ["passeport"]}
+    # The canonical key does not depend on the languages (M-K1).
+    assert nl.keys == both.keys == {"paspoort": frozenset({"passport"})}
 
 
 @pytest.mark.usefixtures("published")
 def test_an_unknown_extra_word_falls_back_to_a_partial_match() -> None:
     from marocassist.knowledge.retrieval import search
 
-    result = search("paspoort zzqqxx", ui_lang="nl", today=TODAY)
+    # KB-3: an unknown word next to a domain term does not block a direct
+    # match ("paspoort" is in the term table, in any language) ...
+    direct = search("paspoort zzqqxx", ui_lang="nl", today=TODAY)
+    assert direct.match == "direct"
+    assert direct.hits[0].hit.item_id == PASSPORT
+    # ... next to a word the term table does not know, it leaves only a
+    # weak suggestion.
+    result = search("vingerafdrukken zzqqxx", ui_lang="nl", today=TODAY)
+    assert result.match == "no_direct_match"
     assert result.hits
     assert result.hits[0].hit.item_id == PASSPORT
     assert all(s.partial for s in result.hits)

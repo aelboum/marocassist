@@ -175,7 +175,18 @@ export type SearchResult = {
   snippet: string;
   sources: SourceCard[];
 };
-export type SearchResponse = { langs: string[]; detected_lang: string | null; results: SearchResult[] };
+export type SearchResponse = {
+  langs: string[];
+  detected_lang: string | null;
+  results: SearchResult[];
+  /**
+   * "no_direct_match": at most three weak suggestions, never an answer.
+   * "out_of_scope": a question about a Dutch document or register; no results.
+   */
+  match: "direct" | "no_direct_match" | "out_of_scope";
+  consulate: string | null;
+  consulate_from_query: boolean;
+};
 export type KnowledgeItem = {
   item_id: string;
   kind: string;
