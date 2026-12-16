@@ -148,6 +148,28 @@ def test_rows_insert_successor_before_superseded_item() -> None:
     assert ids.index("fixture.passport-renewal") < ids.index("fixture.old-passport-procedure")
 
 
+def test_rows_carry_services_and_the_structure_of_each_text() -> None:
+    rows = build_rows(read_bundle(VALID), uuid.uuid4())
+    services = {r["service_key"]: r for r in rows["knowledge_services"]}
+    assert services["passport"]["names"]["nl"] == "Paspoort"
+    assert "review" not in services["passport"]
+    assert {r["item_id"]: r["service_key"] for r in rows["knowledge_items"]} == {
+        "fixture.passport-renewal": "passport",
+        "fixture.old-passport-procedure": "passport",
+        "fixture.consulate-visit": "general",
+    }
+    nl = next(
+        r
+        for r in rows["knowledge_item_texts"]
+        if (r["item_id"], r["lang"]) == ("fixture.passport-renewal", "nl")
+    )
+    assert nl["requirements"][3] == {
+        "text": "Toestemming van beide ouders",
+        "condition": "Alleen voor een minderjarige",
+    }
+    assert nl["steps"][0] == "Maak een afspraak bij uw consulaat."
+
+
 def test_consulate_attribute_lang_defaults_to_und() -> None:
     rows = build_rows(read_bundle(VALID), uuid.uuid4())["consulate_attributes"]
     langs = {r["attribute"]: r["lang"] for r in rows}
@@ -341,6 +363,69 @@ CASES: list[tuple[str, str, Change, str]] = [
         "unknown_consulate",
     ),
     ("sentence too long", PASSPORT, _body("woord " * 250 + "."), "chunking"),
+    # Service model (KB-2; K-D2).
+    ("no service key", PASSPORT, lambda d: d.pop("service_key"), "missing"),
+    ("unknown service", PASSPORT, lambda d: d.update(service_key="visa"), "unknown_service"),
+    (
+        "bad service key",
+        PASSPORT,
+        lambda d: d.update(service_key="Pass-port"),
+        "string_pattern_mismatch",
+    ),
+    (
+        "services unapproved",
+        "services.json",
+        lambda d: d["review"].pop("approver"),
+        "four_eyes_missing",
+    ),
+    (
+        "service without dutch name",
+        "services.json",
+        lambda d: d["services"][0]["names"].pop("nl"),
+        "service_name",
+    ),
+    (
+        "duplicate service",
+        "services.json",
+        lambda d: d["services"].append(d["services"][0]),
+        "duplicate",
+    ),
+    (
+        "pii in service name",
+        "services.json",
+        lambda d: d["services"][0]["names"].update(nl="Bel 0612345678"),
+        "personal_data",
+    ),
+    (
+        "fewer steps in one language",
+        PASSPORT,
+        lambda d: d["texts"]["fr"]["steps"].pop(),
+        "structure_mismatch",
+    ),
+    (
+        "condition in one language only",
+        PASSPORT,
+        lambda d: d["texts"]["ar"]["requirements"][3].pop("condition"),
+        "structure_mismatch",
+    ),
+    (
+        "extra requirement in one language",
+        PASSPORT,
+        lambda d: d["texts"]["nl"]["requirements"].append({"text": "Extra"}),
+        "structure_mismatch",
+    ),
+    (
+        "html in a step",
+        PASSPORT,
+        lambda d: d["texts"]["nl"]["steps"].append("Klik <b>hier</b>."),
+        "unsafe_text",
+    ),
+    (
+        "topic key not a term",
+        VISIT,
+        lambda d: d.update(topic_keys=["consulate"]),
+        "unknown_topic_key",
+    ),
     ("bad heading", PASSPORT, _body("# Kop\n\nTekst."), "chunking"),
     # Consulates (P3-D5; search doc 6).
     ("opening hours unverified", "consulates.json", _opening_hours, "opening_hours_unverified"),

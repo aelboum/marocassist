@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.old-consular-card",
   "kind": "explanation",
+  "service_key": "consular_registration",
   "rights_class": "R1",
   "country_scope": [
     "NL"

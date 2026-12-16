@@ -116,6 +116,7 @@ def test_fts_uses_only_sqlalchemy_func() -> None:
         "knowledge_facts",
         "knowledge_consulates",
         "knowledge_review_snapshot",
+        "knowledge_services",
     }
 
 

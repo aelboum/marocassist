@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.apostille",
   "kind": "explanation",
+  "service_key": "legalisation",
   "rights_class": "R1",
   "country_scope": [
     "NL"

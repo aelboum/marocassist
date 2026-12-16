@@ -22,6 +22,9 @@ with a fixed date:
 - **Source cards** (rights section 7) are built here from the source
   register, never from model output.
 
+- **Services** (KB-2): the closed list of service keys with a name in the
+  requested language (else Dutch) and their non-withdrawn items.
+
 Region scopes (`region:*`) are not matched yet: no consulate-to-region
 mapping exists, so a region-scoped fact is never chosen by guesswork.
 """
@@ -71,9 +74,15 @@ class SourceCard(BaseModel):
     locator: str | None = None
 
 
+class RequirementOut(BaseModel):
+    text: str
+    condition: str | None = None
+
+
 class ItemOut(BaseModel):
     item_id: str
     kind: str
+    service_key: str | None
     status: ItemStatus
     version: int
     review_due_at: date
@@ -84,6 +93,9 @@ class ItemOut(BaseModel):
     available_langs: list[str]
     title: str | None
     body: str | None
+    # KB-2: the checklist and steps of the chosen text; empty when it has none.
+    requirements: list[RequirementOut]
+    steps: list[str]
     verified_at: date | None
     sources: list[SourceCard]
 
@@ -157,6 +169,22 @@ class SearchOut(BaseModel):
     # The consulate filter applied, and whether the query named it.
     consulate: str | None = None
     consulate_from_query: bool = False
+
+
+class ServiceItemOut(BaseModel):
+    item_id: str
+    kind: str
+    status: ItemStatus
+    consulate_scope: list[str]
+    lang: str | None
+    title: str | None
+
+
+class ServiceOut(BaseModel):
+    service_key: str
+    lang: str | None
+    name: str | None
+    items: list[ServiceItemOut]
 
 
 class ItemNotFoundError(LookupError):
@@ -259,6 +287,7 @@ def item_view(doc: Mapping[str, Any], lang: str | None, today: date) -> ItemOut:
     return ItemOut(
         item_id=str(doc["item_id"]),
         kind=str(doc["kind"]),
+        service_key=doc.get("service_key"),
         status=item_status(str(doc["status"]), due, today),
         version=int(doc["version"]),
         review_due_at=due,
@@ -269,6 +298,8 @@ def item_view(doc: Mapping[str, Any], lang: str | None, today: date) -> ItemOut:
         available_langs=sorted(texts),
         title=text["title"] if text else None,
         body=text["body"] if text else None,
+        requirements=[RequirementOut(**r) for r in (text or {}).get("requirements") or []],
+        steps=[str(step) for step in (text or {}).get("steps") or []],
         verified_at=_date(text["verified_at"]) if text else None,
         sources=source_cards(doc.get("sources", []), today),
     )
@@ -306,6 +337,7 @@ def search(
     lang: str,
     consulate: str | None = None,
     kinds: Sequence[str] | None = None,
+    service: str | None = None,
     today: date | None = None,
     session_factory: Any = None,
 ) -> SearchOut:
@@ -318,6 +350,7 @@ def search(
         country=DEFAULT_COUNTRY,
         consulate=consulate,
         kinds=kinds,
+        service=service,
         today=today,
         session_factory=session_factory,
     )
@@ -363,6 +396,56 @@ def search(
         consulate=result.consulate,
         consulate_from_query=result.consulate_from_query,
     )
+
+
+# --- Services ----------------------------------------------------------------------
+
+
+def service_view(doc: Mapping[str, Any], lang: str | None, today: date) -> ServiceOut:
+    names = {str(k): str(v) for k, v in (doc.get("names") or {}).items()}
+    name_lang = choose_lang(sorted(names), lang)
+    items: list[ServiceItemOut] = []
+    for item in doc.get("items", []):
+        titles = {str(k): str(v) for k, v in (item.get("titles") or {}).items()}
+        if not titles:
+            continue  # no published text: not shown
+        title_lang = choose_lang(sorted(titles), lang)
+        items.append(
+            ServiceItemOut(
+                item_id=str(item["item_id"]),
+                kind=str(item["kind"]),
+                status=item_status(
+                    str(item["status"]), _required_date(item["review_due_at"]), today
+                ),
+                consulate_scope=list(item.get("consulate_scope") or []),
+                lang=title_lang,
+                title=titles[title_lang] if title_lang else None,
+            )
+        )
+    return ServiceOut(
+        service_key=str(doc["service_key"]),
+        lang=name_lang,
+        name=names[name_lang] if name_lang else None,
+        items=items,
+    )
+
+
+def list_services(
+    *, lang: str | None, today: date | None = None, session_factory: Any = None
+) -> list[ServiceOut]:
+    today = today or date.today()
+    with fts.search_session(session_factory=session_factory) as session:
+        docs = fts.fetch_services(session)
+    return [service_view(d, lang, today) for d in docs]
+
+
+def get_service(
+    service_key: str, *, lang: str | None, today: date | None = None, session_factory: Any = None
+) -> ServiceOut | None:
+    today = today or date.today()
+    with fts.search_session(session_factory=session_factory) as session:
+        docs = fts.fetch_services(session, service_key)
+    return service_view(docs[0], lang, today) if docs else None
 
 
 # --- Facts -------------------------------------------------------------------------

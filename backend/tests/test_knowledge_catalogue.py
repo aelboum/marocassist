@@ -153,6 +153,71 @@ def test_a_withdrawn_item_is_a_stub_with_its_successor() -> None:
     assert view.status == "withdrawn"
     assert view.superseded_by == "x.new"
     assert view.title is None and view.body is None
+    assert view.requirements == [] and view.steps == []
+
+
+def test_item_view_shows_the_service_and_the_structure_of_the_chosen_text() -> None:
+    texts = [
+        {
+            "lang": "nl",
+            "title": "Titel",
+            "body": "Tekst",
+            "verified_at": "2026-11-01",
+            "requirements": [{"text": "Paspoort", "condition": None}, {"text": "Foto"}],
+            "steps": ["Afspraak maken.", "Betalen."],
+        }
+    ]
+    view = catalogue.item_view(_item(service_key="passport", texts=texts), "nl", TODAY)
+    assert view.service_key == "passport"
+    assert [(r.text, r.condition) for r in view.requirements] == [
+        ("Paspoort", None),
+        ("Foto", None),
+    ]
+    assert view.steps == ["Afspraak maken.", "Betalen."]
+    # Content published before KB-2 has no service key and no structure.
+    old = catalogue.item_view(_item(), "nl", TODAY)
+    assert old.service_key is None and old.requirements == [] and old.steps == []
+
+
+# --- Services ----------------------------------------------------------------------
+
+
+def _service(*items: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "service_key": "passport",
+        "names": {"nl": "Paspoort", "fr": "Passeport"},
+        "items": list(items),
+    }
+
+
+def _service_item(item_id: str, titles: dict[str, str], **overrides: Any) -> dict[str, Any]:
+    doc: dict[str, Any] = {
+        "item_id": item_id,
+        "kind": "procedure",
+        "status": "published",
+        "review_due_at": SOON,
+        "country_scope": ["NL"],
+        "consulate_scope": [],
+        "titles": titles,
+    }
+    doc.update(overrides)
+    return doc
+
+
+def test_service_view_names_the_service_and_its_items_in_the_language() -> None:
+    doc = _service(
+        _service_item("a", {"nl": "Verlengen", "fr": "Renouveler"}),
+        _service_item("b", {"nl": "Oud"}, review_due_at=PAST, consulate_scope=["nl-utrecht"]),
+        _service_item("c", {}),
+    )
+    view = catalogue.service_view(doc, "fr", TODAY)
+    assert (view.service_key, view.lang, view.name) == ("passport", "fr", "Passeport")
+    assert [(i.item_id, i.lang, i.title, i.status) for i in view.items] == [
+        ("a", "fr", "Renouveler", "current"),
+        ("b", "nl", "Oud", "expired"),
+    ]
+    assert view.items[1].consulate_scope == ["nl-utrecht"]
+    assert catalogue.service_view(doc, "ar", TODAY).name == "Paspoort"
 
 
 # --- Facts -------------------------------------------------------------------------

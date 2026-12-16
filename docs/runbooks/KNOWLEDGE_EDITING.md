@@ -66,6 +66,18 @@ One file per item: `knowledge/items/<item_id>.json`.
   text you have not finished stays `pending_review`.
 - **Keywords:** the words people actually type, including common
   misspellings.
+- **Service:** every item has one `service_key` from
+  `knowledge/services.json`; general explanations use `general`. A new
+  service is a reviewed change to `services.json`, not a new key typed in
+  an item.
+- **Topic keys:** each must be a `canonical_key` in `terms.json`; add the
+  terms first. List every service the item is about.
+- **Documents and steps:** a procedure can list `requirements` (one
+  document each, with an optional `condition` such as "only for a minor")
+  and `steps` in order. Every language has the same number of steps and
+  documents, and a condition on the same documents; a translation never
+  adds or drops one. Keep the body complete as well: requirements and steps
+  are not searched.
 - **AI help:** if you used an AI tool to draft a text, set
   `ai_assisted: true`. The text then needs an approver like any other.
 

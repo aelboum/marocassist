@@ -44,6 +44,7 @@ Kind = Literal["procedure", "explanation", "faq"]
 ITEM_ID = r"^[a-z0-9][a-z0-9.-]{1,79}$"
 CONSULATE = r"^[a-z0-9-]{2,32}$"
 FACT_KEY = r"^[a-z0-9_]+(\.[a-z0-9_]+)+$"
+SERVICE = r"^[a-z0-9_]{2,40}$"
 # The pipeline keeps the first 256 characters; longer input is refused
 # rather than silently cut far from what the user typed.
 MAX_QUERY_CHARS = 1000
@@ -59,6 +60,7 @@ class SearchIn(BaseModel):
     lang: Lang = "nl"
     consulate: str | None = Field(default=None, pattern=CONSULATE)
     kind: list[Kind] | None = Field(default=None, max_length=3)
+    service: str | None = Field(default=None, pattern=SERVICE)
 
 
 class ReportIn(BaseModel):
@@ -83,7 +85,13 @@ def search(body: SearchIn, _context: RequestContext = Depends(_read)) -> catalog
     """A read despite the method: nothing is written. POST keeps the query
     out of every URL and log line."""
     try:
-        return catalogue.search(body.q, lang=body.lang, consulate=body.consulate, kinds=body.kind)
+        return catalogue.search(
+            body.q,
+            lang=body.lang,
+            consulate=body.consulate,
+            kinds=body.kind,
+            service=body.service,
+        )
     except SearchTimeout:
         raise _timeout() from None
 
@@ -115,6 +123,32 @@ def read_fact(
     if fact is None:
         raise not_found("fact")
     return fact
+
+
+@router.get("/services", response_model=list[catalogue.ServiceOut])
+def read_services(
+    lang: Lang | None = None,
+    _context: RequestContext = Depends(_read),
+) -> list[catalogue.ServiceOut]:
+    try:
+        return catalogue.list_services(lang=lang)
+    except SearchTimeout:
+        raise _timeout() from None
+
+
+@router.get("/services/{service_key}", response_model=catalogue.ServiceOut)
+def read_service(
+    service_key: Annotated[str, Path(pattern=SERVICE)],
+    lang: Lang | None = None,
+    _context: RequestContext = Depends(_read),
+) -> catalogue.ServiceOut:
+    try:
+        service = catalogue.get_service(service_key, lang=lang)
+    except SearchTimeout:
+        raise _timeout() from None
+    if service is None:
+        raise not_found("service")
+    return service
 
 
 @router.get("/consulates", response_model=list[catalogue.ConsulateOut])

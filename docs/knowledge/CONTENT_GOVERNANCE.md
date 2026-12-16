@@ -47,10 +47,10 @@ Every entry has the fields below. "Exists" refers to the current schema
 | Field | Meaning | Exists |
 |---|---|---|
 | Unique ID | Stable `item_id` (for example `procedure.passport.renewal`) | yes |
-| Service | Service key from a closed list (`passport`, `cnie`, `consular_registration`, `birth`, `marriage`, `divorce_civil_status`, `nationality`, `legalisation`, `power_of_attorney`, `attestations`, `death_repatriation`) | **no** (gap KB-2) |
+| Service | Service key from the closed list in `services.json` (`passport`, `cnie`, `consular_registration`, `birth`, `marriage`, `civil_status`, `nationality`, `legalisation`, `power_of_attorney`, `attestations`, `death_repatriation`, `kafala`, `general`) | yes (KB-2) |
 | Consulate | Scope: country NL or one consulate code | yes (scope) |
 | Language | One text per language: nl, fr, ar (and ary if K-D3 is accepted) | yes for nl/fr/ar/en; ary no |
-| Content type | `procedure`, `explanation`, `faq` (existing kinds); proposed sections `requirements` and `steps` as structured lists | partly (kinds only) |
+| Content type | `procedure`, `explanation`, `faq`; per text, optional `requirements` (documents with conditions) and `steps`, the same structure in every language | yes (KB-2) |
 | Own explanation | Body text in the editor's own words | yes |
 | Facts | Typed values (fee, deadline, validity, age limit) with unit, scope and validity window | yes |
 | Source references | Citations with locator to registered sources | yes |

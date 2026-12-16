@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.divorce-recognition",
   "kind": "procedure",
+  "service_key": "civil_status",
   "rights_class": "R1",
   "country_scope": [
     "NL"

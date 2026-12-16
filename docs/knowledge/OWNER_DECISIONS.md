@@ -70,6 +70,19 @@ migration numbering agreed with Phase 4.
 **Revisable.** Yes, before KB-2 starts. After the migration ships, changes
 need a further migration.
 
+**Details accepted on 2026-12-16** (at the start of KB-2; record:
+[KB2_SERVICE_MODEL](KB2_SERVICE_MODEL.md)):
+- The closed list lives in a reviewed content file, `services.json`, with a
+  name per language (Dutch required).
+- Every item has exactly one service key; general explanations use
+  `general`.
+- Keys: the governance list with `divorce_civil_status` widened to
+  `civil_status`, plus `kafala` and `general` (13 keys).
+- The KB-3 2b topic-key rule is part of KB-2: a published item's topic keys
+  must be canonical keys of terms.
+- Migration `0005_knowledge_services`; the Phase 4 assistant migration
+  becomes `0006` (this replaces the numbering note above).
+
 ## K-D3 Darija as a search language
 
 **Decision.** Darija is supported first as a search language, not as a

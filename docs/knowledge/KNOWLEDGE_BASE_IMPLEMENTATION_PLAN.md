@@ -70,7 +70,12 @@ Original scope:
 - Tests: unit tests for each metric on hand-made result lists; the
   integration evaluation run.
 
-### KB-2 Service model: service key, requirements, steps (5-7 days)
+### KB-2 Service model: service key, requirements, steps (5-7 days) - DONE 2026-12-16
+
+Implemented on branch `kb-2` with migration `0005_knowledge_services`; see
+[KB2_SERVICE_MODEL](KB2_SERVICE_MODEL.md). The Phase 4 assistant migration
+becomes `0006`.
+
 
 - Tasks: closed list of service keys; `service_key` on items; structured
   `requirements` (document list with conditions) and `steps` (ordered list)
@@ -240,7 +245,8 @@ Recommended priority after the baseline:
    fallback: **done 2026-12-10**, see [KB3_2B_RESULTS](KB3_2B_RESULTS.md).
    Direct precision@6 0.65 to 0.76, recall unchanged. Still open: native
    review of [DARIJA_NATIVE_REVIEW](DARIJA_NATIVE_REVIEW.md); M-K3.
-3. KB-2: service key, requirements and steps (migration).
+3. KB-2: service key, requirements and steps (migration 0005). **Done
+   2026-12-16**, see [KB2_SERVICE_MODEL](KB2_SERVICE_MODEL.md).
 4. KB-4: consulate services attribute and the K-D7 display rule.
 
 ## 5. Product experience without AI (proposal for KB-6)

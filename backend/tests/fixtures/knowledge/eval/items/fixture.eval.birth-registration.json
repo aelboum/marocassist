@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.birth-registration",
   "kind": "procedure",
+  "service_key": "birth",
   "rights_class": "R3",
   "country_scope": [
     "NL"

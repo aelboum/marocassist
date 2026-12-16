@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.consulate-utrecht",
   "kind": "explanation",
+  "service_key": "general",
   "rights_class": "R1",
   "country_scope": [
     "NL"

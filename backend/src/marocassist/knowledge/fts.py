@@ -2,11 +2,12 @@
 
 The only runtime module allowed to import SQLAlchemy, and only `func`
 (tests/test_unit.py checks this with the AST): it calls the SQL functions
-of migrations 0003 and 0004 with bound parameters and never builds SQL
+of migrations 0003 to 0005 with bound parameters and never builds SQL
 text. Search uses `knowledge_search()`, `knowledge_search_fuzzy()` and
-`knowledge_expand_terms()` (0004); the catalogue
-(WP D) reads JSON documents from `knowledge_items()`, `knowledge_facts()`
-and `knowledge_consulates()`; the daily review (WP F) reads
+`knowledge_expand_terms()` (0004; 0005 adds the service filter); the
+catalogue (WP D) reads JSON documents from `knowledge_items()`,
+`knowledge_facts()`, `knowledge_consulates()` and `knowledge_services()`
+(KB-2); the daily review (WP F) reads
 `knowledge_review_snapshot()`.
 
 Every statement runs under the application role, in a transaction whose
@@ -141,6 +142,7 @@ def search_chunks(
     consulate: str | None = None,
     kinds: Sequence[str] | None = None,
     limit: int = 6,
+    service: str | None = None,
 ) -> list[ChunkHit]:
     """`knowledge_search()`: filters, caps and the base rank are in SQL."""
     if not query:
@@ -155,6 +157,7 @@ def search_chunks(
         consulate,
         list(kinds) if kinds is not None else None,
         limit,
+        service,
     ).table_valued(*_SEARCH_COLUMNS)
     return _hits(session.execute(select(*(fn.c[name] for name in _SEARCH_COLUMNS))))
 
@@ -168,6 +171,7 @@ def search_fuzzy(
     consulate: str | None = None,
     kinds: Sequence[str] | None = None,
     limit: int = 6,
+    service: str | None = None,
 ) -> list[ChunkHit]:
     """`knowledge_search_fuzzy()`: items whose title or keywords contain a
     word similar to a query word (M-K4)."""
@@ -180,6 +184,7 @@ def search_fuzzy(
         consulate,
         list(kinds) if kinds is not None else None,
         limit,
+        service,
     ).table_valued(*_SEARCH_COLUMNS)
     return _hits(session.execute(select(*(fn.c[name] for name in _SEARCH_COLUMNS))))
 
@@ -211,6 +216,13 @@ def fetch_consulates(session: Session, code: str | None = None) -> list[dict[str
     """Consulates with their non-withdrawn attributes; one code or all."""
     return _documents(
         session.execute(select(func.marocassist.knowledge_consulates(code))).scalar_one()
+    )
+
+
+def fetch_services(session: Session, service_key: str | None = None) -> list[dict[str, Any]]:
+    """Services with their names and non-withdrawn items; one key or all."""
+    return _documents(
+        session.execute(select(func.marocassist.knowledge_services(service_key))).scalar_one()
     )
 
 

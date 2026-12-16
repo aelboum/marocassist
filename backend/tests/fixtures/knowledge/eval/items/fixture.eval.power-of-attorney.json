@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.power-of-attorney",
   "kind": "procedure",
+  "service_key": "power_of_attorney",
   "rights_class": "R3",
   "country_scope": [
     "NL"

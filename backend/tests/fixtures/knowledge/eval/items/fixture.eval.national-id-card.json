@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.national-id-card",
   "kind": "procedure",
+  "service_key": "cnie",
   "rights_class": "R3",
   "country_scope": [
     "NL"

@@ -69,6 +69,10 @@ class _Checker:
         self.consulates = {c.code for c in bundle.consulates}
         self.authors = {e.handle for e in bundle.manifest.editors if "author" in e.roles}
         self.reviewers = {e.handle for e in bundle.manifest.editors if "reviewer" in e.roles}
+        self.services = (
+            {s.service_key for s in bundle.services.services} if bundle.services else set()
+        )
+        self.term_keys = {t.canonical_key for t in bundle.terms.terms} if bundle.terms else set()
 
     def add(self, where: str, code: str, message: str) -> None:
         self.problems.append(Problem(where, code, message))
@@ -242,6 +246,29 @@ class _Checker:
                 f"{item.rights_class} is not allowed until the legal questions are answered",
             )
         current = item.status == "published"
+        if item.service_key not in self.services:
+            self.add(where, "unknown_service", f"{item.service_key} is not in services.json")
+        # KB-3 2b, M-K5: a topic key the term table does not know is never
+        # checked by search, so it would silently not count.
+        unknown_topics = [k for k in item.topic_keys if k not in self.term_keys]
+        if current and unknown_topics:
+            self.add(
+                where,
+                "unknown_topic_key",
+                f"topic keys {', '.join(unknown_topics)} are not canonical keys in terms.json",
+            )
+        # KB-2: the checklist and the steps have the same structure in every
+        # language: as many steps, and a condition on the same requirements.
+        shapes = {
+            (len(t.steps), tuple(r.condition is not None for r in t.requirements))
+            for t in item.texts.values()
+        }
+        if len(shapes) > 1:
+            self.add(
+                where,
+                "structure_mismatch",
+                "requirements and steps must have the same structure in every language",
+            )
         sources = self.citations(
             where, item.citations, uses=RIGHTS_REQUIREMENTS[item.rights_class], current=current
         )
@@ -419,6 +446,22 @@ class _Checker:
             )
             self.review(
                 "terms.json: review", bundle.terms.review, approval_required=True, since=date.min
+            )
+        if bundle.services is not None:
+            self.duplicates(
+                "services.json",
+                (s.service_key for s in bundle.services.services),
+                "service_key",
+            )
+            for index, service in enumerate(bundle.services.services):
+                # Dutch is the primary language (K-D4).
+                if "nl" not in service.names:
+                    self.add(f"services.json: {index}", "service_name", "a Dutch name is required")
+            self.review(
+                "services.json: review",
+                bundle.services.review,
+                approval_required=True,
+                since=date.min,
             )
         for index in range(len(bundle.consulates)):
             self.consulate(index)

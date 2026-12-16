@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.nationality-certificate",
   "kind": "procedure",
+  "service_key": "nationality",
   "rights_class": "R1",
   "country_scope": [
     "NL"
