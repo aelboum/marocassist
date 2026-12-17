@@ -172,8 +172,25 @@ def test_rows_carry_services_and_the_structure_of_each_text() -> None:
 
 def test_consulate_attribute_lang_defaults_to_und() -> None:
     rows = build_rows(read_bundle(VALID), uuid.uuid4())["consulate_attributes"]
-    langs = {r["attribute"]: r["lang"] for r in rows}
-    assert langs == {"display_name": "nl", "physical_city": "und", "address": "und"}
+    rotterdam = {r["attribute"]: r for r in rows if r["code"] == "nl-rotterdam"}
+    assert {k: r["lang"] for k, r in rotterdam.items()} == {
+        "display_name": "nl",
+        "physical_city": "und",
+        "address": "und",
+        "contact": "und",
+        "services": "und",
+    }
+    services = rotterdam["services"]
+    assert services["also_source_ids"] == ["src-fixture-rijksoverheid-consulates"]
+    assert services["conflict"] is None
+    assert rotterdam["address"]["also_source_ids"] == []
+    assert {r["code"] for r in rows} == {
+        "nl-amsterdam",
+        "nl-den-bosch",
+        "nl-rotterdam",
+        "nl-utrecht",
+    }
+    assert [r["conflict"] is not None for r in rows].count(True) == 1
 
 
 # --- Every rule has a failing fixture -----------------------------------------------------
@@ -458,6 +475,55 @@ CASES: list[tuple[str, str, Change, str]] = [
         "consulates.json",
         lambda d: d[0]["attributes"][2]["value"].update(street="Weg" + chr(0x202E)),
         "unsafe_text",
+    ),
+    # KB-4: services offered, extra sources and conflicts (owner choices 2026-12-17).
+    (
+        "services not a list",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4].update(value={"passport": True}),
+        "value",
+    ),
+    (
+        "services empty",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4].update(value=[]),
+        "value",
+    ),
+    (
+        "service not on the list",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4]["value"].append("visa"),
+        "unknown_service",
+    ),
+    (
+        "general is not offered",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4]["value"].append("general"),
+        "unknown_service",
+    ),
+    (
+        "service listed twice",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4]["value"].append("passport"),
+        "duplicate",
+    ),
+    (
+        "extra source unknown",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4].update(also_source_ids=["src-fixture-nowhere"]),
+        "unknown_source",
+    ),
+    (
+        "extra source repeats the source",
+        "consulates.json",
+        lambda d: d[0]["attributes"][4].update(also_source_ids=["src-fixture-consulat-passport"]),
+        "duplicate",
+    ),
+    (
+        "conflict marked verified",
+        "consulates.json",
+        lambda d: d[2]["attributes"][1].update(status="verified"),
+        "conflict_verified",
     ),
 ]
 

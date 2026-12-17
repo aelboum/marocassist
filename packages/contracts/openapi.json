@@ -3,9 +3,27 @@
     "schemas": {
       "AttributeOut": {
         "properties": {
+          "also_sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCard"
+            },
+            "title": "Also Sources",
+            "type": "array"
+          },
           "attribute": {
             "title": "Attribute",
             "type": "string"
+          },
+          "conflict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict"
           },
           "independently_confirmed": {
             "title": "Independently Confirmed",
@@ -22,6 +40,10 @@
             ],
             "title": "Lang"
           },
+          "single_source": {
+            "title": "Single Source",
+            "type": "boolean"
+          },
           "source": {
             "$ref": "#/components/schemas/SourceCard"
           },
@@ -29,7 +51,8 @@
             "enum": [
               "verified",
               "pending_review",
-              "expired"
+              "expired",
+              "conflict"
             ],
             "title": "Status",
             "type": "string"
@@ -49,8 +72,11 @@
           "value",
           "status",
           "independently_confirmed",
+          "single_source",
+          "conflict",
           "verified_at",
-          "source"
+          "source",
+          "also_sources"
         ],
         "title": "AttributeOut",
         "type": "object"

@@ -84,8 +84,11 @@ describe("knowledge presentation rules", () => {
       lang: null,
       status: "pending_review",
       independently_confirmed: false,
+      single_source: true,
+      conflict: null,
       verified_at: "2026-11-01",
       source: SOURCE,
+      also_sources: [] as SourceCard[],
     } as const;
     expect(attributeLines({ ...base, attribute: "physical_city", value: "Schiedam" })).toEqual(["Schiedam"]);
     expect(
@@ -96,6 +99,9 @@ describe("knowledge presentation rules", () => {
       }),
     ).toEqual(["De Brauwweg 38-44", "3125 AE Schiedam"]);
     expect(attributeLines({ ...base, attribute: "contact", value: [1, 2] })).toEqual([]);
+    expect(
+      attributeLines({ ...base, attribute: "services", value: ["passport", "cnie", 3] }, { passport: "Paspoort" }),
+    ).toEqual(["Paspoort", "cnie"]);
   });
 });
 
@@ -287,13 +293,17 @@ describe("knowledge pages", () => {
           value: "Schiedam",
           status: "pending_review",
           independently_confirmed: false,
+          single_source: true,
+          conflict: null,
           verified_at: "2026-11-01",
           source: { ...SOURCE, publisher: "Rijksoverheid", url: "https://www.rijksoverheid.nl/x" },
+          also_sources: [],
         },
       ],
       missing: ["opening_hours"],
     };
     vi.spyOn(api, "listConsulates").mockResolvedValue([consulate]);
+    vi.spyOn(api, "listServices").mockResolvedValue([]);
     render(
       <LocaleProvider locale="nl">
         <ConsulatesPage />
@@ -303,5 +313,54 @@ describe("knowledge pages", () => {
     expect(city.textContent).toContain("Schiedam");
     expect(screen.getByTestId("attribute-pending").textContent).toContain("Nog niet onafhankelijk bevestigd");
     expect(screen.getByTestId("missing-opening_hours").textContent).toContain("Zie de officiële bron");
+    expect(screen.getByTestId("single-source").textContent).toContain("1 bron");
+  });
+
+  it("labels services, conflicts, extra sources and hides unverified e-mail (KB-4)", async () => {
+    const attribute = {
+      lang: null,
+      independently_confirmed: false,
+      single_source: true,
+      conflict: null,
+      verified_at: "2026-11-01",
+      source: { ...SOURCE, publisher: "Rijksoverheid", url: "https://www.rijksoverheid.nl/x" },
+      also_sources: [],
+    };
+    const consulate: Consulate = {
+      code: "nl-den-bosch",
+      country: "NL",
+      kind: "consulate_general",
+      active: true,
+      display_name: "Consulaat-generaal 's-Hertogenbosch",
+      attributes: [
+        { ...attribute, attribute: "address", value: { street: "Larenweg 46" }, status: "conflict", conflict: "Ook 52" },
+        { ...attribute, attribute: "contact", value: { phone: "+31 73 000 00 00" }, status: "pending_review" },
+        {
+          ...attribute,
+          attribute: "services",
+          value: ["passport"],
+          status: "verified",
+          independently_confirmed: true,
+          single_source: false,
+          also_sources: [{ ...SOURCE, source_id: "src-b", publisher: "Consulaat", url: "https://www.consulat.ma/x" }],
+        },
+      ],
+      missing: ["opening_hours"],
+    };
+    vi.spyOn(api, "listConsulates").mockResolvedValue([consulate]);
+    vi.spyOn(api, "listServices").mockResolvedValue([{ service_key: "passport", lang: "nl", name: "Paspoort" }]);
+    render(
+      <LocaleProvider locale="nl">
+        <ConsulatesPage />
+      </LocaleProvider>,
+    );
+    const conflict = await screen.findByTestId("attribute-conflict");
+    expect(conflict.textContent).toContain("Bronnen spreken elkaar tegen");
+    expect(conflict.textContent).toContain("Ook 52");
+    expect(screen.getByTestId("email-hidden").textContent).toContain("E-mailadres nog niet geverifieerd");
+    const services = screen.getByTestId("attribute-services");
+    await waitFor(() => expect(services.textContent).toContain("Paspoort"));
+    expect(services.textContent).toContain("Ook bevestigd door");
+    expect(services.textContent).toContain("Consulaat");
   });
 });

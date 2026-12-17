@@ -130,8 +130,8 @@ def test_publish_loads_every_table(
         "knowledge_facts": 1,
         "knowledge_citations": 4,
         "knowledge_terms": 3,
-        "consulates": 1,
-        "consulate_attributes": 3,
+        "consulates": 4,
+        "consulate_attributes": 12,
         "consulate_jurisdictions": 0,
     }
     for table, count in expected.items():

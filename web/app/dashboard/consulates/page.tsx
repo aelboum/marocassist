@@ -4,15 +4,29 @@ import { useEffect, useState } from "react";
 
 import { useReadySession } from "@/components/AuthGate";
 import { formatDate } from "@/components/Knowledge";
-import { api, type Consulate, type ConsulateAttribute } from "@/lib/api";
+import { api, type Consulate, type ConsulateAttribute, type SourceCard } from "@/lib/api";
 import { ATTRIBUTE_KEYS, attributeLines, safeExternalUrl } from "@/lib/knowledge";
 import { useLocale, useT } from "@/lib/locale-context";
 
-function AttributeRow({ attribute }: { attribute: ConsulateAttribute }) {
+function SourceLink({ source }: { source: SourceCard }) {
+  const url = safeExternalUrl(source.url);
+  return url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      {source.publisher}
+    </a>
+  ) : null;
+}
+
+function AttributeRow({
+  attribute,
+  serviceNames,
+}: {
+  attribute: ConsulateAttribute;
+  serviceNames: Readonly<Record<string, string>>;
+}) {
   const t = useT();
   const locale = useLocale();
-  const url = safeExternalUrl(attribute.source.url);
-  const lines = attributeLines(attribute);
+  const lines = attributeLines(attribute, serviceNames);
   return (
     <div className="attribute" data-testid={`attribute-${attribute.attribute}`}>
       <dt>{t(ATTRIBUTE_KEYS[attribute.attribute] ?? "kn.attr.contact")}</dt>
@@ -33,16 +47,41 @@ function AttributeRow({ attribute }: { attribute: ConsulateAttribute }) {
             {t("kn.attr.expired")}
           </p>
         ) : null}
+        {attribute.status === "conflict" ? (
+          <p className="notice small" role="note" data-testid="attribute-conflict">
+            {t("kn.attr.conflict")}
+            {attribute.conflict ? (
+              <>
+                {" "}
+                <bdi>{attribute.conflict}</bdi>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        {attribute.attribute === "contact" && attribute.status !== "verified" ? (
+          // Owner decision K-D7: the API sends no e-mail until it is verified.
+          <p className="muted small" data-testid="email-hidden">
+            {t("kn.attr.emailHidden")}
+          </p>
+        ) : null}
         <span className="muted small">
           {t("kn.lastVerified")}: {formatDate(locale, attribute.verified_at)}
-          {url ? (
+          {" · "}
+          <SourceLink source={attribute.source} />
+          {attribute.single_source ? (
+            <span data-testid="single-source"> ({t("kn.attr.singleSource")})</span>
+          ) : (
             <>
               {" · "}
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {attribute.source.publisher}
-              </a>
+              {t("kn.attr.alsoConfirmed")}{" "}
+              {attribute.also_sources.map((source, index) => (
+                <span key={source.source_id}>
+                  {index > 0 ? ", " : null}
+                  <SourceLink source={source} />
+                </span>
+              ))}
             </>
-          ) : null}
+          )}
         </span>
       </dd>
     </div>
@@ -57,6 +96,7 @@ export default function ConsulatesPage() {
   const locale = useLocale();
   const { tenantId } = useReadySession();
   const [consulates, setConsulates] = useState<Consulate[] | null>(null);
+  const [serviceNames, setServiceNames] = useState<Record<string, string>>({});
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -69,6 +109,13 @@ export default function ConsulatesPage() {
       .catch(() => {
         if (!cancelled) setError(true);
       });
+    // Names only; without them the page still shows the service keys.
+    api
+      .listServices(tenantId, locale)
+      .then((services) => {
+        if (!cancelled) setServiceNames(Object.fromEntries(services.map((s) => [s.service_key, s.name])));
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -89,7 +136,11 @@ export default function ConsulatesPage() {
             </h2>
             <dl className="attributes">
               {shown.map((attribute) => (
-                <AttributeRow key={`${attribute.attribute}/${attribute.lang ?? ""}`} attribute={attribute} />
+                <AttributeRow
+                  key={`${attribute.attribute}/${attribute.lang ?? ""}`}
+                  attribute={attribute}
+                  serviceNames={serviceNames}
+                />
               ))}
               {consulate.missing.map((name) => (
                 <div key={name} className="attribute" data-testid={`missing-${name}`}>

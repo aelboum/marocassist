@@ -131,7 +131,12 @@ fallback on `match_text`.
   budget.
 - Tests: SQL function tests, search integration tests, evaluation run.
 
-### KB-4 Consulate completeness (2-3 days)
+### KB-4 Consulate completeness (2-3 days) - DONE 2026-12-17
+
+Implemented on branch `kb-4` with migration `0006_consulate_completeness`;
+see [KB4_CONSULATE_COMPLETENESS](KB4_CONSULATE_COMPLETENESS.md). The Phase 4
+assistant migration becomes `0007`.
+
 
 - Tasks: attribute kind `services` (list of service keys offered, with
   source and status); fixtures for all four consulates; UI and API label

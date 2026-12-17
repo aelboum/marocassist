@@ -30,7 +30,7 @@ The directory is a content bundle, checked against `content.schema.json`
 | `facts.json` | Structured facts (fees, documents, deadlines) |
 | `terms.json` | Search terms: synonyms, plurals, transliterations |
 | `services.json` | The closed list of service keys, with a name per language |
-| `consulates.json` | Consulates and their separately verified attributes |
+| `consulates.json` | Consulates and their separately verified attributes, including the services offered, further sources and conflict notes (KB-4) |
 
 A worked example is the test fixture in
 `backend/tests/fixtures/knowledge/valid/`; it is fixture data, not real
