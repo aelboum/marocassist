@@ -225,6 +225,7 @@ def test_the_worker_schedules_the_review_job() -> None:
 
     from marocassist.jobs import CRON_JOBS, JOB_FUNCTIONS
 
-    assert [c.name for c in CRON_JOBS] == ["marocassist_knowledge_review"]
+    names = ["marocassist_knowledge_review", "marocassist_assistant_retention"]
+    assert [c.name for c in CRON_JOBS] == names
     worker = build_production_worker(extra_functions=JOB_FUNCTIONS, extra_cron_jobs=CRON_JOBS)
-    assert "marocassist_knowledge_review" in worker.functions
+    assert set(names) <= set(worker.functions)

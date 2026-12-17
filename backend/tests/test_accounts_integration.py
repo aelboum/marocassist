@@ -309,6 +309,7 @@ def test_export_contains_the_accounts_product_data_and_is_audited(client: TestCl
     assert len(body["copilot_devices"]) == 1
     assert "sok_" not in response.text
     assert body["settings"] == {"locale": "fr"}
+    assert body["assistant_conversations"] == []
     assert "marocassist.account.export" in _actions(tenant)
 
 
@@ -400,6 +401,7 @@ def test_purge_removes_every_product_row_of_the_tenant_only(client: TestClient) 
     assert registered_purge_participant_names() == (
         "marocassist.accounts",
         "marocassist.knowledge",
+        "marocassist.assistant",
     )
     _a, tenant_a, headers_a = _onboarded_user(client)
     _b, tenant_b, headers_b = _onboarded_user(client)

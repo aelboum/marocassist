@@ -64,7 +64,8 @@ erDiagram
 - `consents(tenant_id, purpose, version, granted, granted_at, source{web,extension})`
 - `assistant_conversations`, `assistant_messages`, `assistant_message_citations`:
   the Phase 0 names `conversations`, `messages`, `citations` are replaced
-  (correction C-10); columns in the [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §5.4
+  (correction C-10); columns in the [Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §5.4;
+  migration `0007_marocassist_assistant`, retention job `marocassist_assistant_retention`
 - `extension_devices(tenant_id, id, service_account_id, label, created_by_user_id, last_seen_at, revoked_at)`
 - `copilot_sessions(tenant_id, id, device_id, site, started_at, ended_at)`
 - `page_contexts(tenant_id, id, session_id, page_id, rules_version, snapshot jsonb (sanitised), created_at)`

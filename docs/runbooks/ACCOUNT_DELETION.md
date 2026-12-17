@@ -47,9 +47,10 @@ saas-os-operator purge-tenant --tenant <tenant id> --actor <operator user id> \
   --setup marocassist.purge:register_purge_participants --confirm <tenant id>
 ```
 
-The `--setup` registers MarocAssist's purge participant, which deletes the
-profile, consents, deletion request, workspace settings and the
-personal-workspace mapping. Never use `--no-product-participants`.
+The `--setup` registers MarocAssist's purge participants, which delete the
+profile, consents, deletion request, workspace settings, the
+personal-workspace mapping, the "report outdated" rows and the assistant
+conversations with their messages and citations. Never use `--no-product-participants`.
 
 ## 3. Delete the user at the identity provider
 

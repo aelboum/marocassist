@@ -22,9 +22,10 @@ from saas_os.infra.db import tenant_session_scope
 
 from marocassist.accounts.profile import read_consents, read_deletion_request, read_profile
 from marocassist.accounts.workspace_settings import read_locale
+from marocassist.assistant.store import export_conversations
 from marocassist.copilot.devices import list_devices
 
-EXPORT_FORMAT_VERSION = 1
+EXPORT_FORMAT_VERSION = 2  # 2: assistant conversations (Phase 4)
 
 NOTES = (
     "Account sign-in data (email address, password, multi-factor settings) is held by the "
@@ -73,6 +74,7 @@ def build_export(user_id: uuid.UUID, tenant_id: uuid.UUID) -> dict[str, Any]:
             }
             for device in list_devices(tenant_id, include_disabled=True)
         ],
+        "assistant_conversations": export_conversations(tenant_id),
         "deletion_request": None
         if deletion_requested_at is None
         else {"requested_at": _iso(deletion_requested_at)},

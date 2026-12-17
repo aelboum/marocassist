@@ -17,6 +17,7 @@ from saas_os.infra.db import delete, session_scope
 
 from marocassist.accounts import profile, workspace_settings
 from marocassist.accounts.models import PersonalWorkspace
+from marocassist.assistant import store as assistant_store
 from marocassist.knowledge import reports as knowledge_reports
 from marocassist.knowledge import review as knowledge_review
 
@@ -56,6 +57,22 @@ class KnowledgePurgeParticipant:
 KNOWLEDGE_PURGE_PARTICIPANT = KnowledgePurgeParticipant()
 
 
+class AssistantPurgeParticipant:
+    """Removes the tenant's assistant conversations; the database deletes
+    their messages and citations with them."""
+
+    @property
+    def name(self) -> str:
+        return "marocassist.assistant"
+
+    def purge_tenant_data(self, tenant_id: uuid.UUID) -> None:
+        assistant_store.delete_all_conversations(tenant_id)
+
+
+ASSISTANT_PURGE_PARTICIPANT = AssistantPurgeParticipant()
+
+
 def register_purge_participants() -> None:
     register_purge_participant(ACCOUNTS_PURGE_PARTICIPANT)
     register_purge_participant(KNOWLEDGE_PURGE_PARTICIPANT)
+    register_purge_participant(ASSISTANT_PURGE_PARTICIPANT)
