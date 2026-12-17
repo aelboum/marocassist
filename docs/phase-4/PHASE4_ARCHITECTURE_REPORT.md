@@ -176,7 +176,7 @@ Phase 3).
 - `assistant_messages(tenant_id, message_id, conversation_id, role, text, lang, status, template_version, content_version, alias, provider_key, model_id, inference_request_id, client_request_id, input_tokens, output_tokens, finish_reason, check_codes, created_at)`
 - `assistant_message_citations(tenant_id, message_id, label, item_id, fact_id, source_id)`
 
-Migration `0004_assistant`. The Phase 0 names `conversations`, `messages`
+Migration `0007_assistant` (renumbered: knowledge took 0004 to 0006). The Phase 0 names `conversations`, `messages`
 and `citations` are prefixed to avoid confusion with
 `knowledge_citations` (global, Phase 3). The `channel` column is left for
 Phase 5 (the Copilot has its own use cases).
