@@ -1,13 +1,12 @@
 {
   "item_id": "fixture.eval.life-certificate",
   "kind": "procedure",
+  "service_key": "attestations",
   "rights_class": "R1",
   "country_scope": [
     "NL"
   ],
-  "topic_keys": [
-    "attestation"
-  ],
+  "topic_keys": [],
   "status": "published",
   "version": 1,
   "review_due_at": "2027-04-30",

@@ -29,6 +29,7 @@ The directory is a content bundle, checked against `content.schema.json`
 | `items/<item_id>.json` | One knowledge item per file, with its texts per language |
 | `facts.json` | Structured facts (fees, documents, deadlines) |
 | `terms.json` | Search terms: synonyms, plurals, transliterations |
+| `services.json` | The closed list of service keys, with a name per language |
 | `consulates.json` | Consulates and their separately verified attributes |
 
 A worked example is the test fixture in

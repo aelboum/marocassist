@@ -171,6 +171,7 @@ def search(
     country: str = "NL",
     consulate: str | None = None,
     kinds: Sequence[str] | None = None,
+    service: str | None = None,
     limit: int = MAX_RESULTS,
     today: date | None = None,
     session_factory: Any = None,
@@ -200,6 +201,7 @@ def search(
             "consulate": applied,
             "kinds": kinds,
             "limit": MAX_RESULTS,
+            "service": service,
         }
         # Whether a word is a domain term does not depend on the search
         # languages: the lookup returns the canonical keys of every seed

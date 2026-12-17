@@ -511,10 +511,28 @@
             ],
             "title": "Lang"
           },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
           "review_due_at": {
             "format": "date",
             "title": "Review Due At",
             "type": "string"
+          },
+          "service_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Key"
           },
           "sources": {
             "items": {
@@ -531,6 +549,13 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
           },
           "superseded_by": {
             "anyOf": [
@@ -574,6 +599,7 @@
         "required": [
           "item_id",
           "kind",
+          "service_key",
           "status",
           "version",
           "review_due_at",
@@ -584,6 +610,8 @@
           "available_langs",
           "title",
           "body",
+          "requirements",
+          "steps",
           "verified_at",
           "sources"
         ],
@@ -849,6 +877,30 @@
         "title": "ReportOut",
         "type": "object"
       },
+      "RequirementOut": {
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "RequirementOut",
+        "type": "object"
+      },
       "SearchIn": {
         "additionalProperties": false,
         "properties": {
@@ -899,6 +951,18 @@
             "maxLength": 1000,
             "title": "Q",
             "type": "string"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
           }
         },
         "required": [
@@ -1040,6 +1104,111 @@
           "sources"
         ],
         "title": "SearchResultOut",
+        "type": "object"
+      },
+      "ServiceItemOut": {
+        "properties": {
+          "consulate_scope": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consulate Scope",
+            "type": "array"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "status": {
+            "enum": [
+              "current",
+              "expired",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "item_id",
+          "kind",
+          "status",
+          "consulate_scope",
+          "lang",
+          "title"
+        ],
+        "title": "ServiceItemOut",
+        "type": "object"
+      },
+      "ServiceOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "service_key": {
+            "title": "Service Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service_key",
+          "lang",
+          "name",
+          "items"
+        ],
+        "title": "ServiceOut",
         "type": "object"
       },
       "SettingsResponse": {
@@ -2591,6 +2760,182 @@
           }
         },
         "summary": "Search",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/v1/tenants/{tenant_id}/knowledge/services": {
+      "get": {
+        "operationId": "read_services_v1_tenants__tenant_id__knowledge_services_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nl",
+                    "fr",
+                    "ar",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceOut"
+                  },
+                  "title": "Response Read Services V1 Tenants  Tenant Id  Knowledge Services Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Services",
+        "tags": [
+          "knowledge"
+        ]
+      }
+    },
+    "/v1/tenants/{tenant_id}/knowledge/services/{service_key}": {
+      "get": {
+        "operationId": "read_service_v1_tenants__tenant_id__knowledge_services__service_key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Service Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nl",
+                    "fr",
+                    "ar",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Service",
         "tags": [
           "knowledge"
         ]

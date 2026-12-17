@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.passport-renewal",
   "kind": "procedure",
+  "service_key": "passport",
   "rights_class": "R3",
   "country_scope": ["NL"],
   "topic_keys": ["passport"],
@@ -13,6 +14,17 @@
       "title": "Paspoort verlengen bij het consulaat",
       "body": "## Voorbereiding\n\nU maakt eerst een afspraak bij uw consulaat. Neem uw oude paspoort en uw identiteitskaart mee.\n\n## Op de dag zelf\n\nHet consulaat neemt uw vingerafdrukken en een foto. Lees altijd de officiele pagina voor de actuele voorwaarden.",
       "keywords": ["paspoort", "verlengen", "vernieuwen"],
+      "requirements": [
+        {"text": "Uw huidige paspoort"},
+        {"text": "Uw nationale identiteitskaart (CNIE)"},
+        {"text": "Twee recente pasfoto's"},
+        {"text": "Toestemming van beide ouders", "condition": "Alleen voor een minderjarige"}
+      ],
+      "steps": [
+        "Maak een afspraak bij uw consulaat.",
+        "Ga op de afgesproken dag naar het consulaat.",
+        "Betaal de leges aan het loket."
+      ],
       "lang_status": "published",
       "verified_at": "2026-11-01",
       "review": {
@@ -25,6 +37,17 @@
       "title": "Renouveler son passeport au consulat",
       "body": "Prenez d'abord rendez-vous au consulat. Apportez votre ancien passeport et votre carte d'identité.\n\nLe consulat relève vos empreintes et prend une photo. Consultez toujours la page officielle.",
       "keywords": ["passeport", "renouvellement"],
+      "requirements": [
+        {"text": "Votre passeport actuel"},
+        {"text": "Votre carte nationale (CNIE)"},
+        {"text": "Deux photos récentes"},
+        {"text": "L'autorisation des deux parents", "condition": "Uniquement pour un mineur"}
+      ],
+      "steps": [
+        "Prenez rendez-vous au consulat.",
+        "Présentez-vous au consulat le jour du rendez-vous.",
+        "Payez les droits au guichet."
+      ],
       "lang_status": "published",
       "verified_at": "2026-11-01",
       "review": {
@@ -37,6 +60,17 @@
       "title": "تجديد جواز السفر في القنصلية",
       "body": "احجز موعدا في القنصلية أولا. أحضر جواز سفرك القديم وبطاقتك الوطنية.",
       "keywords": ["جواز السفر", "تجديد"],
+      "requirements": [
+        {"text": "جواز سفرك الحالي"},
+        {"text": "بطاقتك الوطنية"},
+        {"text": "صورتان حديثتان"},
+        {"text": "إذن الوالدين", "condition": "للقاصر فقط"}
+      ],
+      "steps": [
+        "احجز موعدا في القنصلية.",
+        "توجه إلى القنصلية في يوم الموعد.",
+        "ادفع الرسوم في الشباك."
+      ],
       "lang_status": "pending_review",
       "verified_at": "2026-11-01",
       "ai_assisted": false,

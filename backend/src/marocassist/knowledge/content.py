@@ -8,6 +8,8 @@ A bundle is a directory:
     items/<id>.json    one knowledge item per file; the file name is the item id
     facts.json         list of structured facts
     terms.json         {"review": ..., "terms": [...]} search terms
+    services.json      {"review": ..., "services": [...]} the closed list of
+                       service keys (KB-2; owner decision K-D2)
     consulates.json    list of consulates with their attributes
 
 Only `manifest.json` is required. The JSON schema editors can validate
@@ -96,6 +98,7 @@ CanonicalKey = Annotated[
     str, StringConstraints(max_length=120, pattern=r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
 ]
 TopicKey = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{2,40}$")]
+ServiceKey = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{2,40}$")]
 ConsulateCode = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{2,32}$")]
 Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
 Scope = Annotated[
@@ -167,10 +170,22 @@ class Source(_Model):
     review: Review
 
 
+class Requirement(_Model):
+    """One entry of a document checklist: what to bring and, optionally,
+    when it is needed ("only for a minor")."""
+
+    text: Line300
+    condition: Line300 | None = None
+
+
 class ItemText(_Model):
     title: Line200
     body: Body
     keywords: list[Keyword] = Field(default_factory=list, max_length=20)
+    # KB-2: structured checklist and ordered steps. Every text of an item
+    # has the same structure (checked in `validate.py`).
+    requirements: list[Requirement] = Field(default_factory=list, max_length=30)
+    steps: list[Line300] = Field(default_factory=list, max_length=30)
     lang_status: Literal["published", "pending_review"]
     verified_at: date
     ai_assisted: bool = False
@@ -180,6 +195,7 @@ class ItemText(_Model):
 class Item(_Model):
     item_id: ItemId
     kind: Literal["procedure", "explanation", "faq"]
+    service_key: ServiceKey
     rights_class: RightsClass
     country_scope: list[Country] = Field(min_length=1, max_length=10)
     consulate_scope: list[ConsulateCode] = Field(default_factory=list, max_length=20)
@@ -221,6 +237,16 @@ class Term(_Model):
 class TermList(_Model):
     review: Review
     terms: list[Term] = Field(default_factory=list, max_length=5000)
+
+
+class Service(_Model):
+    service_key: ServiceKey
+    names: dict[Lang, Line200] = Field(min_length=1)
+
+
+class ServiceList(_Model):
+    review: Review
+    services: list[Service] = Field(default_factory=list, max_length=100)
 
 
 class ConsulateAttribute(_Model):
@@ -268,6 +294,7 @@ class Bundle(_Model):
     items: list[Item] = Field(default_factory=list)
     facts: list[Fact] = Field(default_factory=list)
     terms: TermList | None = None
+    services: ServiceList | None = None
     consulates: list[Consulate] = Field(default_factory=list)
 
     def content_version(self) -> str:
@@ -387,6 +414,9 @@ def read_bundle(root: Path) -> Bundle:
     terms = None
     if (root / "terms.json").is_file():
         terms = _parse(TermList, root / "terms.json", "terms.json", problems)
+    services = None
+    if (root / "services.json").is_file():
+        services = _parse(ServiceList, root / "services.json", "services.json", problems)
 
     items: list[Item] = []
     items_dir = root / "items"
@@ -411,6 +441,7 @@ def read_bundle(root: Path) -> Bundle:
         items=items,
         facts=facts.items if facts else [],
         terms=terms,
+        services=services,
         consulates=consulates.items if consulates else [],
     )
 

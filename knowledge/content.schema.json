@@ -410,6 +410,11 @@
           "title": "Rights Class",
           "type": "string"
         },
+        "service_key": {
+          "pattern": "^[a-z0-9_]{2,40}$",
+          "title": "Service Key",
+          "type": "string"
+        },
         "status": {
           "enum": [
             "published",
@@ -465,6 +470,7 @@
       "required": [
         "item_id",
         "kind",
+        "service_key",
         "rights_class",
         "country_scope",
         "status",
@@ -506,8 +512,25 @@
           "title": "Lang Status",
           "type": "string"
         },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "maxItems": 30,
+          "title": "Requirements",
+          "type": "array"
+        },
         "review": {
           "$ref": "#/$defs/Review"
+        },
+        "steps": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Steps",
+          "type": "array"
         },
         "title": {
           "maxLength": 200,
@@ -597,6 +620,35 @@
       "title": "Manifest",
       "type": "object"
     },
+    "Requirement": {
+      "additionalProperties": false,
+      "description": "One entry of a document checklist: what to bring and, optionally,\nwhen it is needed (\"only for a minor\").",
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "text": {
+          "maxLength": 300,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
     "Review": {
       "additionalProperties": false,
       "description": "Four-eyes record (rights document 5.1, gate 5). Checked in\n`validate.py`: the approver must be a registered reviewer and not the\nauthor.",
@@ -637,6 +689,60 @@
         "author"
       ],
       "title": "Review",
+      "type": "object"
+    },
+    "Service": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "additionalProperties": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "nl",
+              "fr",
+              "ar",
+              "en"
+            ]
+          },
+          "title": "Names",
+          "type": "object"
+        },
+        "service_key": {
+          "pattern": "^[a-z0-9_]{2,40}$",
+          "title": "Service Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service_key",
+        "names"
+      ],
+      "title": "Service",
+      "type": "object"
+    },
+    "ServiceList": {
+      "additionalProperties": false,
+      "properties": {
+        "review": {
+          "$ref": "#/$defs/Review"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/Service"
+          },
+          "maxItems": 100,
+          "title": "Services",
+          "type": "array"
+        }
+      },
+      "required": [
+        "review"
+      ],
+      "title": "ServiceList",
       "type": "object"
     },
     "Source": {
@@ -958,6 +1064,17 @@
     },
     "manifest": {
       "$ref": "#/$defs/Manifest"
+    },
+    "services": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceList"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "sources": {
       "items": {

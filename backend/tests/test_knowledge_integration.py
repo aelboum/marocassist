@@ -24,6 +24,7 @@ pytestmark = pytest.mark.integration
 GLOBAL_TABLES = (
     "knowledge_publications",
     "knowledge_sources",
+    "knowledge_services",
     "knowledge_items",
     "knowledge_item_texts",
     "knowledge_chunks",

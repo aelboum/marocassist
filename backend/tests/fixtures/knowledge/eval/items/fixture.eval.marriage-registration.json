@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.marriage-registration",
   "kind": "procedure",
+  "service_key": "marriage",
   "rights_class": "R3",
   "country_scope": [
     "NL"

@@ -150,6 +150,8 @@ READ_PATHS = (
     f"/facts/{FEE}",
     "/consulates",
     "/consulates/nl-rotterdam",
+    "/services",
+    "/services/passport",
 )
 
 
@@ -229,6 +231,7 @@ def test_search_validates_its_parameters(
         {"q": "paspoort", "lang": "de"},
         {"q": "paspoort", "consulate": "NL_Rotterdam"},
         {"q": "paspoort", "kind": ["secret"]},
+        {"q": "paspoort", "service": "Pass-Port"},
         {"q": "paspoort", "note": "extra fields are refused"},
     ):
         response = client.post(f"{_base(tenant)}/search", json=body, headers=headers)
@@ -242,6 +245,44 @@ def test_search_validates_its_parameters(
 
 
 @pytest.mark.usefixtures("published")
+def test_search_filters_by_service(client: TestClient, owner: tuple[str, dict[str, str]]) -> None:
+    tenant, headers = owner
+    url = f"{_base(tenant)}/search"
+    passport = client.post(
+        url, json={"q": "paspoort verlengen", "service": "passport"}, headers=headers
+    ).json()
+    assert passport["match"] == "direct"
+    assert passport["results"][0]["item_id"] == PASSPORT
+    general = client.post(
+        url, json={"q": "paspoort verlengen", "service": "general"}, headers=headers
+    ).json()
+    assert PASSPORT not in [r["item_id"] for r in general["results"]]
+
+
+@pytest.mark.usefixtures("published")
+def test_services_list_their_items(client: TestClient, owner: tuple[str, dict[str, str]]) -> None:
+    tenant, headers = owner
+    listing = client.get(f"{_base(tenant)}/services?lang=fr", headers=headers)
+    assert listing.status_code == 200, listing.text
+    services = {s["service_key"]: s for s in listing.json()}
+    assert len(services) == 13
+    assert services["passport"]["name"] == "Passeport"
+    # The withdrawn predecessor is not listed.
+    assert [i["item_id"] for i in services["passport"]["items"]] == [PASSPORT]
+    assert services["passport"]["items"][0]["title"] == "Renouveler son passeport au consulat"
+    # The visit has only a Dutch text.
+    general = services["general"]["items"]
+    assert [(i["item_id"], i["lang"]) for i in general] == [(VISIT, "nl")]
+    assert services["kafala"]["items"] == []
+
+    one = client.get(f"{_base(tenant)}/services/general", headers=headers)
+    assert one.status_code == 200
+    assert one.json()["name"] == "Algemeen"
+    assert client.get(f"{_base(tenant)}/services/visa", headers=headers).status_code == 404
+    assert client.get(f"{_base(tenant)}/services/Bad-Key", headers=headers).status_code == 422
+
+
+@pytest.mark.usefixtures("published")
 def test_items_current_withdrawn_and_missing(
     client: TestClient, owner: tuple[str, dict[str, str]]
 ) -> None:
@@ -251,6 +292,13 @@ def test_items_current_withdrawn_and_missing(
     body = item.json()
     assert (body["lang"], body["status"]) == ("fr", "current")
     assert body["body"] and body["sources"]
+    # KB-2: the service and the structure of the chosen text.
+    assert body["service_key"] == "passport"
+    assert body["requirements"][3] == {
+        "text": "L'autorisation des deux parents",
+        "condition": "Uniquement pour un mineur",
+    }
+    assert body["steps"][0] == "Prenez rendez-vous au consulat."
 
     withdrawn = client.get(f"{_base(tenant)}/items/{WITHDRAWN}", headers=headers).json()
     assert withdrawn["status"] == "withdrawn"
@@ -454,5 +502,6 @@ def test_the_knowledge_functions_are_not_executable_by_public(admin: Engine) -> 
         "knowledge_facts",
         "knowledge_consulates",
         "knowledge_review_snapshot",
+        "knowledge_services",
     }
     assert not any(names.values())

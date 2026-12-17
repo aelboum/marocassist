@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.passport-renewal",
   "kind": "procedure",
+  "service_key": "passport",
   "rights_class": "R3",
   "country_scope": [
     "NL"

@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.kafala",
   "kind": "explanation",
+  "service_key": "kafala",
   "rights_class": "R1",
   "country_scope": [
     "NL"

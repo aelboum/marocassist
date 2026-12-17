@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.eval.old-death-procedure",
   "kind": "procedure",
+  "service_key": "death_repatriation",
   "rights_class": "R1",
   "country_scope": [
     "NL"

@@ -68,6 +68,7 @@ SCHEMA: Final = "marocassist"
 # Parents before children; deleted in reverse.
 WRITE_ORDER: Final = (
     "knowledge_sources",
+    "knowledge_services",
     "knowledge_items",
     "knowledge_item_texts",
     "knowledge_chunks",
@@ -135,6 +136,11 @@ def build_rows(bundle: Bundle, publication_id: uuid.UUID) -> dict[str, list[Row]
         rows["knowledge_sources"].append(
             s.model_dump(exclude={"review", "notes", "owner_reviewer", "review_override_reason"})
         )
+    if bundle.services is not None:
+        rows["knowledge_services"].extend(
+            {"service_key": sv.service_key, "names": sv.names, "publication_id": publication_id}
+            for sv in bundle.services.services
+        )
     for item in _items_in_insert_order(bundle.items):
         rows["knowledge_items"].append(
             {
@@ -142,6 +148,7 @@ def build_rows(bundle: Bundle, publication_id: uuid.UUID) -> dict[str, list[Row]
                     include={
                         "item_id",
                         "kind",
+                        "service_key",
                         "rights_class",
                         "country_scope",
                         "consulate_scope",
@@ -163,6 +170,8 @@ def build_rows(bundle: Bundle, publication_id: uuid.UUID) -> dict[str, list[Row]
                     "title": text.title,
                     "body": text.body,
                     "keywords": text.keywords,
+                    "requirements": [r.model_dump() for r in text.requirements],
+                    "steps": text.steps,
                     "lang_status": text.lang_status,
                     "verified_at": text.verified_at,
                 }

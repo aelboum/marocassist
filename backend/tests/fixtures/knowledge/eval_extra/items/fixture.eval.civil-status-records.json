@@ -1,13 +1,12 @@
 {
   "item_id": "fixture.eval.civil-status-records",
   "kind": "explanation",
+  "service_key": "civil_status",
   "rights_class": "R1",
   "country_scope": [
     "NL"
   ],
-  "topic_keys": [
-    "civil_status"
-  ],
+  "topic_keys": [],
   "status": "published",
   "version": 1,
   "review_due_at": "2027-10-31",

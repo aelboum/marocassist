@@ -1,10 +1,11 @@
 {
   "item_id": "fixture.consulate-visit",
   "kind": "explanation",
+  "service_key": "general",
   "rights_class": "R1",
   "country_scope": ["NL"],
   "consulate_scope": ["nl-rotterdam"],
-  "topic_keys": ["consulate"],
+  "topic_keys": [],
   "status": "published",
   "version": 2,
   "review_due_at": "2027-11-01",

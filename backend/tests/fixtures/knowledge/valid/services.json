@@ -1,0 +1,126 @@
+{
+  "review": {
+    "author": "ed-fixture-author",
+    "approver": "ed-fixture-reviewer",
+    "approved_at": "2026-11-02"
+  },
+  "services": [
+    {
+      "service_key": "attestations",
+      "names": {
+        "nl": "Attesten en verklaringen",
+        "fr": "Attestations administratives",
+        "ar": "الشهادات الإدارية",
+        "en": "Attestations"
+      }
+    },
+    {
+      "service_key": "birth",
+      "names": {
+        "nl": "Geboorteaangifte",
+        "fr": "Déclaration de naissance",
+        "ar": "تسجيل الولادة",
+        "en": "Birth registration"
+      }
+    },
+    {
+      "service_key": "civil_status",
+      "names": {
+        "nl": "Burgerlijke staat",
+        "fr": "État civil",
+        "ar": "الحالة المدنية",
+        "en": "Civil status"
+      }
+    },
+    {
+      "service_key": "cnie",
+      "names": {
+        "nl": "Nationale identiteitskaart (CNIE)",
+        "fr": "Carte nationale d'identité électronique",
+        "ar": "البطاقة الوطنية للتعريف الإلكترونية",
+        "en": "National identity card"
+      }
+    },
+    {
+      "service_key": "consular_registration",
+      "names": {
+        "nl": "Consulaire inschrijving",
+        "fr": "Immatriculation consulaire",
+        "ar": "التسجيل القنصلي",
+        "en": "Consular registration"
+      }
+    },
+    {
+      "service_key": "death_repatriation",
+      "names": {
+        "nl": "Overlijden en repatriëring",
+        "fr": "Décès et rapatriement",
+        "ar": "الوفاة ونقل الجثمان",
+        "en": "Death and repatriation"
+      }
+    },
+    {
+      "service_key": "general",
+      "names": {
+        "nl": "Algemeen",
+        "fr": "Informations générales",
+        "ar": "معلومات عامة",
+        "en": "General information"
+      }
+    },
+    {
+      "service_key": "kafala",
+      "names": {
+        "nl": "Kafala",
+        "fr": "Kafala",
+        "ar": "الكفالة",
+        "en": "Kafala"
+      }
+    },
+    {
+      "service_key": "legalisation",
+      "names": {
+        "nl": "Legalisatie",
+        "fr": "Légalisation",
+        "ar": "المصادقة على الوثائق",
+        "en": "Legalisation"
+      }
+    },
+    {
+      "service_key": "marriage",
+      "names": {
+        "nl": "Huwelijk",
+        "fr": "Mariage",
+        "ar": "الزواج",
+        "en": "Marriage"
+      }
+    },
+    {
+      "service_key": "nationality",
+      "names": {
+        "nl": "Nationaliteit",
+        "fr": "Nationalité",
+        "ar": "الجنسية",
+        "en": "Nationality"
+      }
+    },
+    {
+      "service_key": "passport",
+      "names": {
+        "nl": "Paspoort",
+        "fr": "Passeport",
+        "ar": "جواز السفر",
+        "en": "Passport"
+      }
+    },
+    {
+      "service_key": "power_of_attorney",
+      "names": {
+        "nl": "Volmacht",
+        "fr": "Procuration",
+        "ar": "الوكالة",
+        "en": "Power of attorney"
+      }
+    }
+  ]
+}

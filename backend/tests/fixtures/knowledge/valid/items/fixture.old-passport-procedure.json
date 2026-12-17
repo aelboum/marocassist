@@ -1,6 +1,7 @@
 {
   "item_id": "fixture.old-passport-procedure",
   "kind": "procedure",
+  "service_key": "passport",
   "rights_class": "R1",
   "country_scope": ["NL"],
   "topic_keys": ["passport"],
