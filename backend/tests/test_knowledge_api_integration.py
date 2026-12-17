@@ -346,7 +346,12 @@ def test_rotterdam_is_located_in_schiedam_pending_review(
     tenant, headers = owner
     listing = client.get(f"{_base(tenant)}/consulates", headers=headers)
     assert listing.status_code == 200
-    assert [c["code"] for c in listing.json()] == ["nl-rotterdam"]
+    assert [c["code"] for c in listing.json()] == [
+        "nl-amsterdam",
+        "nl-den-bosch",
+        "nl-rotterdam",
+        "nl-utrecht",
+    ]
 
     detail = client.get(f"{_base(tenant)}/consulates/nl-rotterdam?lang=fr", headers=headers)
     assert detail.status_code == 200
@@ -361,6 +366,36 @@ def test_rotterdam_is_located_in_schiedam_pending_review(
     assert city["source"]["url"].startswith("https://")
     assert "opening_hours" in body["missing"]
     assert client.get(f"{_base(tenant)}/consulates/nl-nowhere", headers=headers).status_code == 404
+
+
+@pytest.mark.usefixtures("published")
+def test_consulates_show_services_sources_conflicts_and_hide_unverified_email(
+    client: TestClient, owner: tuple[str, dict[str, str]]
+) -> None:
+    """KB-4 through the database function: services offered with a second
+    source, a conflict note, and owner decision K-D7 for e-mail."""
+    tenant, headers = owner
+
+    def attributes(code: str) -> dict[str, dict[str, Any]]:
+        response = client.get(f"{_base(tenant)}/consulates/{code}", headers=headers)
+        assert response.status_code == 200
+        return {a["attribute"]: a for a in response.json()["attributes"]}
+
+    rotterdam = attributes("nl-rotterdam")
+    services = rotterdam["services"]
+    assert services["value"] == ["passport", "cnie", "consular_registration"]
+    assert (services["status"], services["single_source"]) == ("verified", False)
+    assert [s["source_id"] for s in services["also_sources"]] == [
+        "src-fixture-rijksoverheid-consulates"
+    ]
+    assert rotterdam["address"]["single_source"] is True
+    assert rotterdam["contact"]["value"] == {"phone": "+31 10 000 00 01"}
+
+    address = attributes("nl-den-bosch")["address"]
+    assert address["status"] == "conflict"
+    assert address["conflict"].startswith("A second source")
+
+    assert attributes("nl-utrecht")["contact"]["value"]["email"] == "utrecht@fixture.invalid"
 
 
 @pytest.mark.usefixtures("published")

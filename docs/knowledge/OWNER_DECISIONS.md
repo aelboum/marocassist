@@ -81,7 +81,8 @@ need a further migration.
 - The KB-3 2b topic-key rule is part of KB-2: a published item's topic keys
   must be canonical keys of terms.
 - Migration `0005_knowledge_services`; the Phase 4 assistant migration
-  becomes `0006` (this replaces the numbering note above).
+  becomes `0006` (this replaces the numbering note above). KB-4 then took
+  `0006` on 2026-12-17; the Phase 4 assistant migration becomes `0007`.
 
 ## K-D3 Darija as a search language
 
@@ -196,6 +197,9 @@ a single Dutch source.
   status `pending_review` until a Moroccan official source (or written
   confirmation from the consulate, action O-2) confirms them.
 - Planning: KB-4 and KB-6 implement the display rule.
+- KB-4 detail (2026-12-17): the API removes `email` from a contact value
+  unless the attribute is verified; see
+  [KB4_CONSULATE_COMPLETENESS](KB4_CONSULATE_COMPLETENESS.md).
 
 **Dependencies.** Owner actions O-1 (read Moroccan sources) and O-2 (ask
 the consulates).

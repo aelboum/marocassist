@@ -250,10 +250,16 @@ class ServiceList(_Model):
 
 
 class ConsulateAttribute(_Model):
-    attribute: Literal["display_name", "physical_city", "address", "contact", "opening_hours"]
+    attribute: Literal[
+        "display_name", "physical_city", "address", "contact", "opening_hours", "services"
+    ]
     lang: Lang | None = None
     value: JsonValue
     source_id: SourceId
+    # KB-4: further sources confirming the same value; empty = one source.
+    also_source_ids: list[SourceId] = Field(default_factory=list, max_length=5)
+    # KB-4: a known conflict (for example two addresses); blocks `verified`.
+    conflict: Line200 | None = None
     verified_at: date
     review_due_at: date
     review_override_reason: Line200 | None = None

@@ -95,9 +95,15 @@ const VALUE_FIELDS = ["street", "postcode", "city", "phone", "email", "website"]
 
 /** An attribute value as display lines. Unknown shapes show nothing rather
  * than raw JSON. */
-export function attributeLines(attribute: ConsulateAttribute): string[] {
+export function attributeLines(
+  attribute: ConsulateAttribute,
+  serviceNames: Readonly<Record<string, string>> = {},
+): string[] {
   const value = attribute.value;
   if (typeof value === "string" || typeof value === "number") return [String(value)];
+  if (attribute.attribute === "services" && Array.isArray(value)) {
+    return value.filter((key): key is string => typeof key === "string").map((key) => serviceNames[key] ?? key);
+  }
   if (!value || typeof value !== "object" || Array.isArray(value)) return [];
   const record = value as Record<string, unknown>;
   const text = (key: string) => (typeof record[key] === "string" ? (record[key] as string).trim() : "");
@@ -113,6 +119,7 @@ export const ATTRIBUTE_KEYS: Record<string, MessageKey> = {
   address: "kn.attr.address",
   contact: "kn.attr.contact",
   opening_hours: "kn.attr.opening_hours",
+  services: "kn.attr.services",
 };
 
 export const REPORT_REASONS = ["outdated", "incorrect", "broken_link", "other"] as const;

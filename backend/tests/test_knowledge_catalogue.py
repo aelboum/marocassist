@@ -341,7 +341,8 @@ def test_rotterdam_shows_schiedam_as_pending_review_and_lists_missing_data() -> 
     )
     assert city.lang is None
     assert [a.attribute for a in view.attributes].count("display_name") == 1
-    assert view.missing == ["address", "contact", "opening_hours"]
+    assert view.missing == ["address", "contact", "opening_hours", "services"]
+    assert city.single_source and city.conflict is None and city.also_sources == []
 
 
 def test_a_verified_attribute_expires_after_its_review_date() -> None:
@@ -356,3 +357,56 @@ def test_a_verified_attribute_expires_after_its_review_date() -> None:
     statuses = {a.attribute: (a.status, a.independently_confirmed) for a in view.attributes}
     assert statuses == {"address": ("verified", True), "contact": ("expired", False)}
     assert view.display_name is None
+
+
+def test_conflict_and_extra_sources_are_labelled() -> None:
+    """KB-4: a noted conflict is its own status; extra sources are cards
+    after the main one, so the value is no longer single-source."""
+    view = catalogue.consulate_view(
+        _consulate(
+            _attribute("address", {"street": "Larenweg 46"}, conflict="Second source: 52"),
+            _attribute(
+                "services",
+                ["passport", "cnie"],
+                status="verified",
+                also_sources=[_source(source_id="src-b", source_type="government")],
+            ),
+        ),
+        "nl",
+        TODAY,
+    )
+    by_name = {a.attribute: a for a in view.attributes}
+    address, services = by_name["address"], by_name["services"]
+    assert (address.status, address.conflict, address.single_source) == (
+        "conflict",
+        "Second source: 52",
+        True,
+    )
+    assert not address.independently_confirmed
+    assert (services.status, services.value, services.single_source) == (
+        "verified",
+        ["passport", "cnie"],
+        False,
+    )
+    assert [(c.label, c.source_id) for c in services.also_sources] == [(2, "src-b")]
+    assert services.source.label == 1
+
+
+def test_unverified_contact_never_carries_an_email() -> None:
+    """Owner decision K-D7: the e-mail is removed unless verified."""
+    contact = {"phone": "+31 10 000 00 01", "email": "x@fixture.invalid"}
+    for status, review_due_at, kept in (
+        ("pending_review", SOON, False),
+        ("verified", PAST, False),
+        ("verified", SOON, True),
+    ):
+        view = catalogue.consulate_view(
+            _consulate(
+                _attribute("contact", dict(contact), status=status, review_due_at=review_due_at)
+            ),
+            "nl",
+            TODAY,
+        )
+        value = view.attributes[0].value
+        assert value["phone"] == contact["phone"]
+        assert ("email" in value) is kept, status

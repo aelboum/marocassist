@@ -83,16 +83,39 @@
     "ConsulateAttribute": {
       "additionalProperties": false,
       "properties": {
+        "also_source_ids": {
+          "items": {
+            "pattern": "^src-[a-z0-9-]{2,76}$",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Also Source Ids",
+          "type": "array"
+        },
         "attribute": {
           "enum": [
             "display_name",
             "physical_city",
             "address",
             "contact",
-            "opening_hours"
+            "opening_hours",
+            "services"
           ],
           "title": "Attribute",
           "type": "string"
+        },
+        "conflict": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conflict"
         },
         "lang": {
           "anyOf": [

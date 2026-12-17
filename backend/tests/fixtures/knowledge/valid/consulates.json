@@ -34,11 +34,185 @@
       },
       {
         "attribute": "address",
-        "value": {"street": "De Brauwweg 38-44", "postcode": "3125 AE", "city": "Schiedam"},
+        "value": {
+          "street": "De Brauwweg 38-44",
+          "postcode": "3125 AE",
+          "city": "Schiedam"
+        },
         "source_id": "src-fixture-rijksoverheid-consulates",
         "verified_at": "2026-11-01",
         "review_due_at": "2027-04-30",
         "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "contact",
+        "value": {
+          "phone": "+31 10 000 00 01",
+          "email": "rotterdam@fixture.invalid"
+        },
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "services",
+        "value": [
+          "passport",
+          "cnie",
+          "consular_registration"
+        ],
+        "source_id": "src-fixture-consulat-passport",
+        "also_source_ids": [
+          "src-fixture-rijksoverheid-consulates"
+        ],
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "verified",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      }
+    ]
+  },
+  {
+    "code": "nl-amsterdam",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal Amsterdam",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "address",
+        "value": {
+          "street": "Fixtureweg 1",
+          "postcode": "1000 AA",
+          "city": "Amsterdam"
+        },
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      }
+    ]
+  },
+  {
+    "code": "nl-den-bosch",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal 's-Hertogenbosch",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "address",
+        "value": {
+          "street": "Fixtureweg 46",
+          "postcode": "5200 AA",
+          "city": "'s-Hertogenbosch"
+        },
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        },
+        "conflict": "A second source gives house number 52 (fixture of conflict K-C2)."
+      }
+    ]
+  },
+  {
+    "code": "nl-utrecht",
+    "country": "NL",
+    "kind": "consulate_general",
+    "active": true,
+    "attributes": [
+      {
+        "attribute": "display_name",
+        "lang": "nl",
+        "value": "Consulaat-generaal Utrecht",
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "address",
+        "value": {
+          "street": "Fixtureweg 95",
+          "postcode": "3500 AA",
+          "city": "Utrecht"
+        },
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "pending_review",
+        "review": {
+          "author": "ed-fixture-author",
+          "approver": "ed-fixture-reviewer",
+          "approved_at": "2026-11-02"
+        }
+      },
+      {
+        "attribute": "contact",
+        "value": {
+          "phone": "+31 30 000 00 03",
+          "email": "utrecht@fixture.invalid"
+        },
+        "source_id": "src-fixture-rijksoverheid-consulates",
+        "verified_at": "2026-11-01",
+        "review_due_at": "2027-04-30",
+        "status": "verified",
         "review": {
           "author": "ed-fixture-author",
           "approver": "ed-fixture-reviewer",

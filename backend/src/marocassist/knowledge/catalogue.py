@@ -16,7 +16,10 @@ with a fixed date:
   no value and `needs_consulate` (search architecture 4.3: ask, never guess).
 - **Consulates:** each attribute has its own status. An attribute not yet
   independently confirmed stays `pending_review` (owner decision P3-D5);
-  a verified attribute past its review date is `expired`. Attributes
+  a verified attribute past its review date is `expired`; one with a known
+  conflict is `conflict` (KB-4). `single_source` is true when no further
+  source confirms the value. A contact e-mail is removed unless the
+  attribute is verified (owner decision K-D7). Attributes
   without data (opening hours, jurisdiction) are listed as missing and are
   never filled in.
 - **Source cards** (rights section 7) are built here from the source
@@ -44,7 +47,7 @@ ItemStatus = Literal["current", "expired", "withdrawn"]
 FactStatus = Literal["current", "expired", "under_review", "conflict"]
 ValueStatus = Literal["current", "expired", "under_review"]
 SourceStatus = Literal["current", "expired", "withdrawn", "unverified"]
-AttributeStatus = Literal["verified", "pending_review", "expired"]
+AttributeStatus = Literal["verified", "pending_review", "expired", "conflict"]
 Badge = Literal["official", "secondary", "explanation"]
 
 LANGS = normalise.LANGS
@@ -57,7 +60,10 @@ CONSULATE_ATTRIBUTES: tuple[str, ...] = (
     "address",
     "contact",
     "opening_hours",
+    "services",
 )
+# K-D7: shown only once verified; other clients must not get it by mistake.
+UNVERIFIED_HIDDEN_FIELDS = frozenset({"email"})
 _OFFICIAL_TYPES = frozenset({"official", "consulate", "government"})
 
 
@@ -128,8 +134,11 @@ class AttributeOut(BaseModel):
     value: Any
     status: AttributeStatus
     independently_confirmed: bool
+    single_source: bool
+    conflict: str | None
     verified_at: date
     source: SourceCard
+    also_sources: list[SourceCard]
 
 
 class ConsulateOut(BaseModel):
@@ -562,6 +571,8 @@ def get_fact(
 
 
 def _attribute_status(doc: Mapping[str, Any], today: date) -> AttributeStatus:
+    if doc.get("conflict"):
+        return "conflict"
     if doc.get("status") == "verified":
         return "expired" if _past(_date(doc.get("review_due_at")), today) else "verified"
     return "pending_review"
@@ -576,15 +587,22 @@ def consulate_view(doc: Mapping[str, Any], lang: str | None, today: date) -> Con
         if a["attribute"] == "display_name" and a["lang"] != name_lang:
             continue
         status = _attribute_status(a, today)
+        value = a.get("value")
+        if a["attribute"] == "contact" and status != "verified" and isinstance(value, dict):
+            value = {k: v for k, v in value.items() if k not in UNVERIFIED_HIDDEN_FIELDS}
+        cards = source_cards([a["source"], *a.get("also_sources", [])], today)
         attributes.append(
             AttributeOut(
                 attribute=str(a["attribute"]),
                 lang=None if a["lang"] == "und" else str(a["lang"]),
-                value=a.get("value"),
+                value=value,
                 status=status,
                 independently_confirmed=status == "verified",
+                single_source=len(cards) == 1,
+                conflict=a.get("conflict"),
                 verified_at=_required_date(a["verified_at"]),
-                source=source_cards([a["source"]], today)[0],
+                source=cards[0],
+                also_sources=cards[1:],
             )
         )
     present = {a.attribute for a in attributes}

@@ -107,6 +107,8 @@ export function createApiClient(fetchImpl: FetchLike = (input, init) => fetch(in
       request<Fact>("GET", knowledge(tenantId, `facts/${encodeURIComponent(factKey)}`, { consulate })),
     listConsulates: (tenantId: string, lang?: string) =>
       request<Consulate[]>("GET", knowledge(tenantId, "consulates", { lang })),
+    listServices: (tenantId: string, lang?: string) =>
+      request<Service[]>("GET", knowledge(tenantId, "services", { lang })),
     readConsulate: (tenantId: string, code: string, lang?: string) =>
       request<Consulate>("GET", knowledge(tenantId, `consulates/${encodeURIComponent(code)}`, { lang })),
     reportItem: (tenantId: string, itemId: string, reasonCode: string) =>
@@ -227,11 +229,15 @@ export type ConsulateAttribute = {
   attribute: string;
   lang: string | null;
   value: unknown;
-  status: "verified" | "pending_review" | "expired";
+  status: "verified" | "pending_review" | "expired" | "conflict";
   independently_confirmed: boolean;
+  single_source: boolean;
+  conflict: string | null;
   verified_at: string;
   source: SourceCard;
+  also_sources: SourceCard[];
 };
+export type Service = { service_key: string; lang: string; name: string };
 export type Consulate = {
   code: string;
   country: string;

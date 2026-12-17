@@ -113,6 +113,19 @@ as "not yet independently confirmed". Opening hours and jurisdiction are
 only entered when verified from an official source. Never fill them in from
 memory or a directory site.
 
+- **Services offered** (`services`): a list of keys from `services.json`,
+  never `general`, with its own source like any attribute. Leave it out
+  until an official source lists the services of that consulate.
+- **Further sources** (`also_source_ids`): add every other registered
+  source that confirms the same value. Without them the site shows
+  "1 source".
+- **Conflicts** (`conflict`): when sources disagree, write a short note on
+  what differs and keep the status `pending_review`; the loader refuses
+  `verified` while a conflict is noted.
+- **E-mail addresses** (K-D7): the site never shows an e-mail address of an
+  unverified contact; mark the contact `verified` only after a Moroccan
+  official source or the consulate confirms it.
+
 ## 4. Review dates
 
 Set `review_due_at` within these limits after `verified_at`. The loader

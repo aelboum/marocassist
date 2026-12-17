@@ -343,6 +343,30 @@ class _Checker:
         )
         self.review(where, fact.review, approval_required=True, since=fact.verified_at)
 
+    def attribute_sources(self, where: str, attribute: ConsulateAttribute) -> None:
+        """The source and the extra sources (KB-4) obey the same rules."""
+        source_ids = [attribute.source_id, *attribute.also_source_ids]
+        self.duplicates(where, source_ids, "source")
+        for source_id in source_ids:
+            source = self.sources.get(source_id)
+            if source is None:
+                self.add(where, "unknown_source", f"source {source_id} is not registered")
+                continue
+            if "cite_fact" not in source.allowed_use:
+                self.add(where, "rights_not_permitted", "source does not allow cite_fact")
+            if attribute.status != "withdrawn" and source.status != "verified":
+                self.add(where, "source_not_verified", f"source status is {source.status}")
+
+    def offered_services(self, where: str, value: object) -> None:
+        if not isinstance(value, list) or not value:
+            self.add(where, "value", "value must be a non-empty list of service keys")
+            return
+        self.duplicates(where, (str(v) for v in value), "service")
+        for key in value:
+            # `general` is explanation, not a service a consulate offers.
+            if not isinstance(key, str) or key not in self.services or key == "general":
+                self.add(where, "unknown_service", f"service {key} is not offered")
+
     def attribute(self, where: str, attribute: ConsulateAttribute) -> None:
         is_name = attribute.attribute == "display_name"
         if is_name != (attribute.lang is not None):
@@ -350,18 +374,16 @@ class _Checker:
         if attribute.attribute == "opening_hours" and attribute.status != "verified":
             # Decision P3-D5: opening hours stay "not available" until verified.
             self.add(where, "opening_hours_unverified", "opening hours must be verified")
-        source = self.sources.get(attribute.source_id)
-        if source is None:
-            self.add(where, "unknown_source", f"source {attribute.source_id} is not registered")
-        else:
-            if "cite_fact" not in source.allowed_use:
-                self.add(where, "rights_not_permitted", "source does not allow cite_fact")
-            if attribute.status != "withdrawn" and source.status != "verified":
-                self.add(where, "source_not_verified", f"source status is {source.status}")
+        if attribute.conflict is not None and attribute.status == "verified":
+            # KB-4: a known conflict is never presented as settled.
+            self.add(where, "conflict_verified", "an attribute with a conflict cannot be verified")
+        self.attribute_sources(where, attribute)
         value = attribute.value
         if attribute.attribute in {"display_name", "physical_city"}:
             if not isinstance(value, str) or not value.strip():
                 self.add(where, "value", "value must be a non-empty string")
+        elif attribute.attribute == "services":
+            self.offered_services(where, value)
         elif not isinstance(value, dict) or not value:
             self.add(where, "value", "value must be a non-empty object")
         elif attribute.attribute == "contact":
