@@ -143,6 +143,16 @@ def upgrade() -> None:
         ["tenant_id", "conversation_id", "created_at"],
         schema=s,
     )
+    # A question's idempotency key is unique in its conversation, so a
+    # repeated POST finds the first request instead of asking the model again.
+    op.create_index(
+        "ux_assistant_msg_request",
+        "assistant_messages",
+        ["tenant_id", "conversation_id", "client_request_id"],
+        unique=True,
+        schema=s,
+        postgresql_where=sa.text("role = 'user' AND client_request_id IS NOT NULL"),
+    )
 
     op.create_table(
         "assistant_message_citations",

@@ -221,3 +221,16 @@ def ai_status(user_id: uuid.UUID, tenant_id: uuid.UUID) -> AIStatus:
         consent_version=AI_ASSISTANT_VERSION,
         policy_enabled=enabled,
     )
+
+
+def ensure_ai_on(user_id: uuid.UUID, tenant_id: uuid.UUID) -> AIState:
+    """Checked before every question: `ai_status` (which turns a policy
+    that is on without a current consent off), then the destination grants
+    reconciled with the allow-list (gap G-2). `unavailable` when no
+    allow-listed destination is held afterwards."""
+    state = ai_status(user_id, tenant_id).state
+    if state != "on":
+        return state
+    if reconcile_destinations(tenant_id, UserCaller(user_id)) == 0:
+        return "unavailable"
+    return "on"

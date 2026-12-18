@@ -26,6 +26,7 @@ from typing import Any, Literal
 
 from saas_os.core.tenancy import list_tenant_ids
 from saas_os.infra.db import (
+    IntegrityError,
     Session,
     clock_timestamp,
     delete,
@@ -51,6 +52,11 @@ Status = Literal["answered", "fallback", "fixed_reply", "error"]
 
 class ConversationNotFoundError(Exception):
     """No conversation with that id in this tenant."""
+
+
+class DuplicateRequestError(Exception):
+    """A question with this idempotency key is already stored in the
+    conversation (a concurrent repeat of the same POST)."""
 
 
 @dataclass(frozen=True)
@@ -276,7 +282,14 @@ def add_message(tenant_id: uuid.UUID, conversation_id: uuid.UUID, new: NewMessag
             tenant_id=tenant_id, message_id=message_id, conversation_id=conversation_id, **fields
         )
         session.add(row)
-        session.flush()  # the message before its citations (composite FK)
+        try:
+            session.flush()  # the message before its citations (composite FK)
+        except IntegrityError as exc:
+            # The same question key twice; any other violation is a bug.
+            diag = getattr(exc.orig, "diag", None)
+            if getattr(diag, "constraint_name", None) == "ux_assistant_msg_request":
+                raise DuplicateRequestError from exc
+            raise
         citations = [
             AssistantMessageCitation(
                 tenant_id=tenant_id,
@@ -291,6 +304,32 @@ def add_message(tenant_id: uuid.UUID, conversation_id: uuid.UUID, new: NewMessag
         session.add_all(citations)
         session.flush()
         return _message(row, citations)
+
+
+def find_request(
+    tenant_id: uuid.UUID, conversation_id: uuid.UUID, client_request_id: str
+) -> tuple[Message, Message | None] | None:
+    """The question stored under this idempotency key and its answer (the
+    assistant message whose `client_request_id` is `ma:<question id>`), or
+    None when the key is new."""
+    with tenant_session_scope(tenant_id) as session:
+        _get(session, tenant_id, conversation_id)
+        messages = _messages(session, tenant_id, [conversation_id]).get(conversation_id, [])
+    question = next(
+        (m for m in messages if m.role == "user" and m.client_request_id == client_request_id),
+        None,
+    )
+    if question is None:
+        return None
+    answer_key = answer_request_id(question.message_id)
+    answer = next((m for m in messages if m.client_request_id == answer_key), None)
+    return question, answer
+
+
+def answer_request_id(question_id: uuid.UUID) -> str:
+    """The `client_request_id` of the answer to a question, also sent to
+    SaaS-OS, so a repeated request is correlated with the first."""
+    return f"ma:{question_id}"
 
 
 def export_conversations(tenant_id: uuid.UUID) -> list[dict[str, Any]]:

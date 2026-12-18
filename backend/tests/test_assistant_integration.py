@@ -403,3 +403,148 @@ def test_status_route_needs_a_session_and_hides_other_tenants(client: TestClient
     assert client.get(f"/v1/tenants/{tenant}/assistant/ai/status").status_code == 401
     response = client.get(f"/v1/tenants/{tenant}/assistant/ai/status", headers=other_headers)
     assert response.status_code == 404
+
+
+# --- Pipeline (work package E) ---------------------------------------------------------
+
+CANARIES = (
+    "j.jansen@example.nl",
+    "06-12345678",
+    "NL91ABNA0417164300",
+    "123456782",  # passes the BSN 11-test
+)
+
+
+def _ask(
+    gateway: object,
+    *,
+    user_id: uuid.UUID,
+    tenant: uuid.UUID,
+    conversation: uuid.UUID,
+    text: str,
+    key: str,
+):  # type: ignore[no-untyped-def]
+    import asyncio
+
+    from marocassist.assistant import service
+
+    return asyncio.run(
+        service.ask(
+            gateway,  # type: ignore[arg-type]
+            user_id=user_id,
+            tenant_id=tenant,
+            conversation_id=conversation,
+            text=text,
+            request_key=key,
+        )
+    )
+
+
+def _stored_texts(tenant: uuid.UUID) -> list[str]:
+    import sqlalchemy as sa
+
+    engine = sa.create_engine(os.environ["MIGRATIONS_DATABASE_URL"])
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                sa.text(
+                    "SELECT text FROM marocassist.assistant_messages WHERE tenant_id = :t "
+                    "UNION ALL SELECT title FROM marocassist.assistant_conversations "
+                    "WHERE tenant_id = :t"
+                ),
+                {"t": tenant},
+            )
+            return [str(row[0]) for row in rows]
+    finally:
+        engine.dispose()
+
+
+def test_no_canary_reaches_the_gateway_or_the_database(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from assistant_fake import FakeGateway
+    from marocassist.assistant import service, store
+    from test_assistant_pipeline import ANSWER, PACK
+
+    user_id, tenant, headers = _onboarded(client)
+    assert _ai_consent(client, tenant, headers, True).status_code == 200
+    searched: list[str] = []
+    monkeypatch.setattr(
+        service, "build_evidence", lambda query, **kwargs: searched.append(query) or PACK
+    )
+    conversation = store.create_conversation(tenant, title="Paspoort", lang="nl").conversation_id
+    fake = FakeGateway.answering(ANSWER)
+    question = "Mijn e-mail is {}, tel {}, IBAN {}, BSN {}.".format(*CANARIES)
+
+    exchange = _ask(
+        fake, user_id=user_id, tenant=tenant, conversation=conversation, text=question, key="key-1"
+    )
+    assert exchange.answer.status == "answered"
+    again = _ask(
+        fake, user_id=user_id, tenant=tenant, conversation=conversation, text=question, key="key-1"
+    )
+    assert again.answer.message_id == exchange.answer.message_id
+    assert len(fake.calls) == 1
+
+    stored = _stored_texts(tenant)
+    assert len(stored) == 3
+    for canary in CANARIES:
+        assert all(canary not in text for text in fake.sent())
+        assert all(canary not in text for text in stored)
+        assert all(canary not in query for query in searched)
+    detail = store.get_conversation(tenant, conversation)
+    assert {c.label for c in detail.messages[1].citations} == {"S1", "F1"}
+    with pytest.raises(store.DuplicateRequestError):
+        store.add_message(
+            tenant,
+            conversation,
+            store.NewMessage("user", "nogmaals", "nl", client_request_id="key-1"),
+        )
+
+
+def test_without_consent_the_pipeline_refuses_and_stores_nothing(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    from assistant_fake import FakeGateway
+    from marocassist.assistant import store
+    from marocassist.assistant.errors import AssistantError
+
+    user_id, tenant, _headers = _onboarded(client)
+    conversation = store.create_conversation(tenant, title="Paspoort", lang="nl").conversation_id
+    fake = FakeGateway()
+    with pytest.raises(AssistantError) as caught:
+        _ask(
+            fake,
+            user_id=user_id,
+            tenant=tenant,
+            conversation=conversation,
+            text="Wat kost een paspoort?",
+            key="key-1",
+        )
+    assert caught.value.code == "ai_off"
+    assert fake.calls == []
+    assert store.get_conversation(tenant, conversation).messages == ()
+
+
+def test_the_real_gateway_maps_a_saas_os_refusal_to_ai_off(
+    client: TestClient, ai_allowed: tuple[str, tuple[str, ...]]
+) -> None:
+    """`run_inference` itself refuses (policy absent) before any provider."""
+    import asyncio
+
+    from marocassist.assistant.errors import AssistantError
+    from marocassist.assistant.gateway import SaasOsGateway
+    from marocassist.assistant.prompt import render
+    from test_assistant_pipeline import PACK
+
+    user_id, tenant, _headers = _onboarded(client)
+    with pytest.raises(AssistantError) as caught:
+        asyncio.run(
+            SaasOsGateway().complete(
+                render(PACK, question="Synthetic test"),
+                user_id=user_id,
+                tenant_id=tenant,
+                client_request_id="ma:test",
+            )
+        )
+    assert (caught.value.code, caught.value.status) == ("ai_off", 409)

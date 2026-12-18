@@ -78,6 +78,8 @@ class EvidenceFact:
     value_status: str
     verified_at: date
     cards: tuple[str, ...]
+    # The fact row behind this value, stored with an answer's citations.
+    fact_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -321,6 +323,7 @@ def assemble(
                     value_status=value.status,
                     verified_at=value.verified_at,
                     cards=registry.add(value.sources),
+                    fact_id=value.fact_id,
                 )
             )
     return EvidencePack(

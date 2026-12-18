@@ -1,6 +1,6 @@
 # Phase 4 implementation plan
 
-Status: **decisions accepted 2026-12-09; WP A to D done (C and D on 2026-12-17).** Design:
+Status: **decisions accepted 2026-12-09; WP A to E done (C and D on 2026-12-17, E on 2026-12-18).** Design:
 [Phase 4 architecture report](PHASE4_ARCHITECTURE_REPORT.md).
 
 Preconditions:
