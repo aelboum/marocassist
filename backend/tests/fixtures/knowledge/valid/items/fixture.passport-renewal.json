@@ -4,6 +4,7 @@
   "service_key": "passport",
   "rights_class": "R3",
   "country_scope": ["NL"],
+  "fact_keys": ["fee.passport_renewal.adult"],
   "topic_keys": ["passport"],
   "status": "published",
   "version": 1,

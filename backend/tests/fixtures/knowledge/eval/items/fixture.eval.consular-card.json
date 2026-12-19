@@ -6,6 +6,7 @@
   "country_scope": [
     "NL"
   ],
+  "fact_keys": ["fee.consular_card.adult"],
   "topic_keys": [
     "consular_card"
   ],

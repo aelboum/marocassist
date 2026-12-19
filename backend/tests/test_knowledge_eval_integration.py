@@ -184,7 +184,17 @@ def test_the_evidence_pack_is_built_from_published_knowledge() -> None:
         today=today,
     )
     assert pack.sources[0].item_id == "fixture.eval.passport-renewal"
-    assert [(f.label, f.value, f.status) for f in pack.facts] == [("F1", 300, "current")]
+    # The explicit keys first, then the facts the matched item lists.
+    assert [(f.label, f.fact_key, f.value, f.status) for f in pack.facts] == [
+        ("F1", "fee.passport_renewal.adult", 300, "current"),
+        ("F2", "fee.passport_renewal.minor", 200, "current"),
+    ]
+    assert all(f.fact_id for f in pack.facts)
+    implicit = build_evidence("paspoort verlengen", lang="nl", today=today)
+    assert [f.fact_key for f in implicit.facts] == [
+        "fee.passport_renewal.adult",
+        "fee.passport_renewal.minor",
+    ]
     assert pack.clarify_consulate == ("nl-rotterdam",)
     assert "https://www.consulat.ma/fr/passeport-biometrique" in pack.allowed_urls
     root = ET.fromstring(pack.render())  # noqa: S314 - our own output

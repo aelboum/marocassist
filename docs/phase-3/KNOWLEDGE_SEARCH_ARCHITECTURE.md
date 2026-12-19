@@ -56,7 +56,7 @@ under the migrations role.
 | Table | Key columns (conceptual) |
 |---|---|
 | `knowledge_sources` | Source register (rights doc §2) |
-| `knowledge_items` | `item_id`, `kind{procedure,explanation,faq}`, `rights_class`, `country_scope`, `consulate_scope[]`, `topic_keys[]`, `status`, `version`, `review_due_at` |
+| `knowledge_items` | `item_id`, `kind{procedure,explanation,faq}`, `rights_class`, `country_scope`, `consulate_scope[]`, `topic_keys[]`, `fact_keys[]` (migration 0008: the facts an answer from the item may state), `status`, `version`, `review_due_at` |
 | `knowledge_item_texts` | `item_id`, `lang`, `title`, `body`, `keywords[]`, `lang_status`, `verified_at`; generated `tsv` (per language configuration) + `tsv_simple`; GIN indexes; trigram index on `title || keywords` |
 | `knowledge_chunks` | `chunk_id`, `item_id`, `lang`, `ordinal`, `heading`, `text` (300–800 chars), generated `tsv`; the retrieval unit |
 | `knowledge_facts` | `fact_key`, `scope`, `value jsonb`, `unit`, `valid_from`, `valid_until`, `status`, `verified_at` |

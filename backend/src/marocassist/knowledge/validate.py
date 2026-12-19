@@ -73,6 +73,7 @@ class _Checker:
             {s.service_key for s in bundle.services.services} if bundle.services else set()
         )
         self.term_keys = {t.canonical_key for t in bundle.terms.terms} if bundle.terms else set()
+        self.fact_keys = {f.fact_key for f in bundle.facts if f.status == "published"}
 
     def add(self, where: str, code: str, message: str) -> None:
         self.problems.append(Problem(where, code, message))
@@ -237,6 +238,29 @@ class _Checker:
             if rights_class != "R4" and not source.licence.startswith("written_permission:"):
                 self.add(where, "rights_evidence", "every source needs written permission")
 
+    def unknown_keys(self, where: str, item: Item) -> None:
+        # KB-3 2b, M-K5: a topic key the term table does not know is never
+        # checked by search, so it would silently not count. A fact key no
+        # published fact has would never reach the assistant's evidence.
+        for keys, known, code, message in (
+            (
+                item.topic_keys,
+                self.term_keys,
+                "unknown_topic_key",
+                "are not canonical keys in terms.json",
+            ),
+            (
+                item.fact_keys,
+                self.fact_keys,
+                "unknown_fact_key",
+                "have no published fact in facts.json",
+            ),
+        ):
+            unknown = [k for k in keys if k not in known]
+            if unknown:
+                kind = code.removeprefix("unknown_").removesuffix("_key")
+                self.add(where, code, f"{kind} keys {', '.join(unknown)} {message}")
+
     def item(self, item: Item, item_ids: set[str]) -> None:
         where = f"items/{item.item_id}.json"
         if item.rights_class not in POLICY_ALLOWED_RIGHTS_CLASSES:
@@ -248,15 +272,8 @@ class _Checker:
         current = item.status == "published"
         if item.service_key not in self.services:
             self.add(where, "unknown_service", f"{item.service_key} is not in services.json")
-        # KB-3 2b, M-K5: a topic key the term table does not know is never
-        # checked by search, so it would silently not count.
-        unknown_topics = [k for k in item.topic_keys if k not in self.term_keys]
-        if current and unknown_topics:
-            self.add(
-                where,
-                "unknown_topic_key",
-                f"topic keys {', '.join(unknown_topics)} are not canonical keys in terms.json",
-            )
+        if current:
+            self.unknown_keys(where, item)
         # KB-2: the checklist and the steps have the same structure in every
         # language: as many steps, and a condition on the same requirements.
         shapes = {

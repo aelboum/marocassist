@@ -443,6 +443,12 @@ CASES: list[tuple[str, str, Change, str]] = [
         lambda d: d.update(topic_keys=["consulate"]),
         "unknown_topic_key",
     ),
+    (
+        "fact key without a published fact",
+        PASSPORT,
+        lambda d: d.update(fact_keys=["fee.passport_renewal.unknown"]),
+        "unknown_fact_key",
+    ),
     ("bad heading", PASSPORT, _body("# Kop\n\nTekst."), "chunking"),
     # Consulates (P3-D5; search doc 6).
     ("opening hours unverified", "consulates.json", _opening_hours, "opening_hours_unverified"),

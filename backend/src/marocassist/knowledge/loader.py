@@ -153,6 +153,7 @@ def build_rows(bundle: Bundle, publication_id: uuid.UUID) -> dict[str, list[Row]
                         "country_scope",
                         "consulate_scope",
                         "topic_keys",
+                        "fact_keys",
                         "status",
                         "version",
                         "review_due_at",
