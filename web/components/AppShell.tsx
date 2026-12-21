@@ -10,6 +10,7 @@ import { useT } from "@/lib/locale-context";
 
 export const NAV_ITEMS: ReadonlyArray<{ href: string; label: MessageKey }> = [
   { href: "/dashboard", label: "dashboard" },
+  { href: "/dashboard/assistant", label: "assistant" },
   { href: "/dashboard/knowledge", label: "knowledge" },
   { href: "/dashboard/consulates", label: "consulates" },
   { href: "/dashboard/profile", label: "profile" },

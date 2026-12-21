@@ -90,3 +90,10 @@ a { color: var(--accent); }
   .attribute { grid-template-columns: 1fr; }
   .shell-actions { margin-inline-start: 0; width: 100%; justify-content: space-between; }
 }
+
+.assistant { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 720px) { .assistant { grid-template-columns: 1fr; } }
+.assistant ul, .assistant ol { list-style: none; padding: 0; margin: 0; }
+.chat-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-user { border-inline-start: 4px solid var(--border); }
+.link-button { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
