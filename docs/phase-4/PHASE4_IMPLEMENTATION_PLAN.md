@@ -1,6 +1,6 @@
 # Phase 4 implementation plan
 
-Status: **decisions accepted 2026-12-09; WP A to G done (C and D on 2026-12-17, E on 2026-12-18, F on 2026-12-19, G on 2026-12-21 without the Playwright E2E; owner decision 2026-12-18: items list their `fact_keys`, migration `0008_item_fact_keys`, so fees reach the evidence pack).** Design:
+Status: **decisions accepted 2026-12-09; WP A to H done (C and D on 2026-12-17, E on 2026-12-18, F on 2026-12-19, G on 2026-12-21 without the Playwright E2E, H on 2026-12-21; the staging run with a real provider waits for D-08; owner decision 2026-12-18: items list their `fact_keys`, migration `0008_item_fact_keys`, so fees reach the evidence pack).** Design:
 [Phase 4 architecture report](PHASE4_ARCHITECTURE_REPORT.md).
 
 Preconditions:
