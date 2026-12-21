@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from saas_os.api.platform import build_platform_app
+from saas_os.api.v1.ai_usage import router as ai_usage_router
 from saas_os.infra.observability import configure_logging
 
 from marocassist import __version__
@@ -41,6 +42,7 @@ def create_app() -> FastAPI:
     app.include_router(privacy_router)
     app.include_router(knowledge_router)
     app.include_router(assistant_router)
+    app.include_router(ai_usage_router)  # the tenant's AI usage and limits (ai.usage:read)
     register_purge_participants()
     return app
 

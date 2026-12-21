@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from ai_platform import platform_operator
+from assistant_fake import FakeGateway
 from test_integration import _new_user, _workspace
 
 pytestmark = pytest.mark.integration
@@ -548,3 +549,208 @@ def test_the_real_gateway_maps_a_saas_os_refusal_to_ai_off(
             )
         )
     assert (caught.value.code, caught.value.status) == ("ai_off", 409)
+
+
+# --- API (work package F) --------------------------------------------------------------
+
+
+@pytest.fixture
+def api(
+    app: FastAPI,
+    client: TestClient,
+    ai_allowed: tuple[str, tuple[str, ...]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[tuple[TestClient, FakeGateway]]:
+    """The client with the product fake as the gateway and the fixture pack
+    as the evidence."""
+    from marocassist.assistant import routes, service
+    from test_assistant_pipeline import PACK
+
+    fake = FakeGateway()
+    monkeypatch.setattr(service, "build_evidence", lambda query, **kwargs: PACK)
+    app.dependency_overrides[routes.get_gateway] = lambda: fake
+    try:
+        yield client, fake
+    finally:
+        app.dependency_overrides.pop(routes.get_gateway, None)
+
+
+def _base(tenant: uuid.UUID) -> str:
+    return f"/v1/tenants/{tenant}/assistant/conversations"
+
+
+def _new_conversation(client: TestClient, tenant: uuid.UUID, headers: dict[str, str]) -> str:
+    response = client.post(_base(tenant), json={"title": "Paspoort", "lang": "nl"}, headers=headers)
+    assert response.status_code == 201, response.text
+    return str(response.json()["conversation_id"])
+
+
+def _post_question(  # type: ignore[no-untyped-def]
+    client: TestClient,
+    tenant: uuid.UUID,
+    conversation: str,
+    headers: dict[str, str],
+    *,
+    key: str | None,
+    text: str = "Wat kost een paspoort?",
+):
+    extra = {} if key is None else {"Idempotency-Key": key}
+    return client.post(
+        f"{_base(tenant)}/{conversation}/messages",
+        json={"text": text},
+        headers={**headers, **extra},
+    )
+
+
+def test_conversation_routes_create_list_rename_read_and_delete(
+    api: tuple[TestClient, FakeGateway],
+) -> None:
+    from marocassist.accounts.workspace_settings import read_locale
+
+    client, _fake = api
+    _user, tenant, headers = _onboarded(client)
+    created = client.post(_base(tenant), json={"title": "Mijn vraag"}, headers=headers)
+    assert created.status_code == 201, created.text
+    conversation = created.json()["conversation_id"]
+    assert created.json()["lang"] == read_locale(tenant)
+
+    renamed = client.patch(
+        f"{_base(tenant)}/{conversation}",
+        json={"title": "Vraag van j.jansen@example.nl"},
+        headers=headers,
+    )
+    assert renamed.status_code == 200, renamed.text
+    assert "j.jansen@example.nl" not in renamed.json()["title"]
+    listed = client.get(_base(tenant), headers=headers)
+    assert [c["conversation_id"] for c in listed.json()] == [conversation]
+    detail = client.get(f"{_base(tenant)}/{conversation}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["messages"] == []
+
+    assert client.delete(f"{_base(tenant)}/{conversation}", headers=headers).status_code == 204
+    gone = client.get(f"{_base(tenant)}/{conversation}", headers=headers)
+    assert (gone.status_code, gone.json()["detail"]) == (404, "conversation_not_found")
+    _new_conversation(client, tenant, headers)
+    _new_conversation(client, tenant, headers)
+    assert client.delete(_base(tenant), headers=headers).status_code == 204
+    assert client.get(_base(tenant), headers=headers).json() == []
+
+
+def test_conversation_routes_need_a_session_and_hide_other_tenants(
+    api: tuple[TestClient, FakeGateway],
+) -> None:
+    client, _fake = api
+    _user, tenant, headers = _onboarded(client)
+    conversation = _new_conversation(client, tenant, headers)
+    _other_user, other_tenant, other_headers = _onboarded(client)
+
+    assert client.get(_base(tenant)).status_code == 401
+    # A member of another tenant: the tenant does not exist for them.
+    for method, path in (
+        ("GET", _base(tenant)),
+        ("GET", f"{_base(tenant)}/{conversation}"),
+        ("DELETE", f"{_base(tenant)}/{conversation}"),
+        ("POST", f"{_base(tenant)}/{conversation}/messages"),
+    ):
+        response = client.request(
+            method, path, json={"text": "x"}, headers={**other_headers, "Idempotency-Key": "k"}
+        )
+        assert response.status_code == 404, (method, path)
+    # In their own tenant, the other tenant's conversation id is unknown.
+    for method in ("GET", "PATCH", "DELETE"):
+        response = client.request(
+            method,
+            f"{_base(other_tenant)}/{conversation}",
+            json={"title": "x"},
+            headers=other_headers,
+        )
+        assert (response.status_code, response.json()["detail"]) == (404, "conversation_not_found")
+    assert client.get(f"{_base(tenant)}/{conversation}", headers=headers).status_code == 200
+
+
+def test_a_question_gets_a_cited_answer_once_per_idempotency_key(
+    api: tuple[TestClient, FakeGateway],
+) -> None:
+    from test_assistant_pipeline import ANSWER
+
+    client, fake = api
+    _user, tenant, headers = _onboarded(client)
+    conversation = _new_conversation(client, tenant, headers)
+
+    refused = _post_question(client, tenant, conversation, headers, key="k1")
+    assert (refused.status_code, refused.json()["detail"]) == (409, "ai_off")
+    assert _ai_consent(client, tenant, headers, True).status_code == 200
+    assert _post_question(client, tenant, conversation, headers, key=None).status_code == 422
+
+    fake.replies.append(ANSWER)
+    first = _post_question(client, tenant, conversation, headers, key="k2")
+    assert first.status_code == 200, first.text
+    body = first.json()
+    assert body["answer"]["status"] == "answered"
+    assert {c["label"] for c in body["answer"]["citations"]} == {"S1", "F1"}
+    again = _post_question(client, tenant, conversation, headers, key="k2")
+    assert again.json()["answer"]["message_id"] == body["answer"]["message_id"]
+    assert len(fake.calls) == 1
+
+    detail = client.get(f"{_base(tenant)}/{conversation}", headers=headers).json()
+    assert [m["role"] for m in detail["messages"]] == ["user", "assistant"]
+
+    too_long = _post_question(client, tenant, conversation, headers, key="k3", text="x" * 2001)
+    assert (too_long.status_code, too_long.json()["detail"]) == (422, "invalid_question")
+
+
+@pytest.mark.parametrize(
+    ("code", "http"), [("ai_busy", 503), ("ai_quota", 429), ("ai_unconfirmed", 502)]
+)
+def test_gateway_errors_are_answered_once_without_a_retry(
+    api: tuple[TestClient, FakeGateway], code: str, http: int
+) -> None:
+    from marocassist.assistant.errors import AssistantError
+
+    client, fake = api
+    _user, tenant, headers = _onboarded(client)
+    assert _ai_consent(client, tenant, headers, True).status_code == 200
+    conversation = _new_conversation(client, tenant, headers)
+    request_id = uuid.uuid4()
+    fake.replies.append(AssistantError(code, http, retry_after=7.0, request_id=request_id))
+    first = _post_question(client, tenant, conversation, headers, key="k1")
+    assert (first.status_code, first.json()["detail"]) == (http, code)
+    assert first.headers["Retry-After"] == "7"
+    assert first.headers["X-AI-Request-ID"] == str(request_id)
+    repeat = _post_question(client, tenant, conversation, headers, key="k1")
+    assert (repeat.status_code, repeat.json()["detail"]) == (http, code)
+    assert len(fake.calls) == 1
+
+
+def test_questions_are_rate_limited_per_tenant(
+    api: tuple[TestClient, FakeGateway], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import dataclasses
+
+    from marocassist.assistant import routes
+    from test_assistant_pipeline import ANSWER
+
+    client, fake = api
+    tight = dataclasses.replace(routes.get_settings(), assistant_per_minute=2)
+    monkeypatch.setattr(routes, "get_settings", lambda: tight)
+    _user, tenant, headers = _onboarded(client)
+    assert _ai_consent(client, tenant, headers, True).status_code == 200
+    conversation = _new_conversation(client, tenant, headers)
+    fake.replies.extend([ANSWER, ANSWER])
+    for key in ("k1", "k2"):
+        assert _post_question(client, tenant, conversation, headers, key=key).status_code == 200
+    limited = _post_question(client, tenant, conversation, headers, key="k3")
+    assert (limited.status_code, limited.json()["detail"]) == (429, "ai_rate_limited")
+    assert int(limited.headers["Retry-After"]) >= 1
+    assert len(fake.calls) == 2
+    # Another tenant has its own limit.
+    _other, other_tenant, other_headers = _onboarded(client)
+    other_conversation = _new_conversation(client, other_tenant, other_headers)
+    response = _post_question(client, other_tenant, other_conversation, other_headers, key="k1")
+    assert response.status_code == 409  # its own limit; AI is off there
+
+
+def test_the_ai_usage_router_is_mounted_for_the_owner(client: TestClient) -> None:
+    _user, tenant, headers = _onboarded(client)
+    response = client.get(f"/v1/tenants/{tenant}/ai/limits", headers=headers)
+    assert response.status_code == 200, response.text

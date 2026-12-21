@@ -27,6 +27,10 @@ _COPILOT_MAX_DEVICES_MAX = 10
 # Every pairing ever made counts; the tenant purge removes them all.
 _COPILOT_MAX_DEVICE_HISTORY_DEFAULT = 50
 _COPILOT_MAX_DEVICE_HISTORY_MAX = 500
+# Product limit on assistant questions per tenant (architecture report 5.5),
+# on top of the SaaS-OS limiter and the AI quota.
+_ASSISTANT_PER_MINUTE_DEFAULT = 10
+_ASSISTANT_PER_DAY_DEFAULT = 200
 
 
 # Governed AI (Phase 4, architecture report G-2 and section 5.2). The alias
@@ -50,6 +54,8 @@ class ProductSettings:
     copilot_key_ttl_seconds: int
     copilot_max_devices: int
     copilot_max_device_history: int
+    assistant_per_minute: int = _ASSISTANT_PER_MINUTE_DEFAULT
+    assistant_per_day: int = _ASSISTANT_PER_DAY_DEFAULT
 
 
 def _int_setting(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -154,5 +160,11 @@ def get_settings() -> ProductSettings:
             _COPILOT_MAX_DEVICE_HISTORY_DEFAULT,
             1,
             _COPILOT_MAX_DEVICE_HISTORY_MAX,
+        ),
+        assistant_per_minute=_int_setting(
+            "MAROCASSIST_ASSISTANT_PER_MINUTE", _ASSISTANT_PER_MINUTE_DEFAULT, 1, 1000
+        ),
+        assistant_per_day=_int_setting(
+            "MAROCASSIST_ASSISTANT_PER_DAY", _ASSISTANT_PER_DAY_DEFAULT, 1, 100_000
         ),
     )

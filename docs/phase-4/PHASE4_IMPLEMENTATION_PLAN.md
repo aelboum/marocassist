@@ -1,6 +1,6 @@
 # Phase 4 implementation plan
 
-Status: **decisions accepted 2026-12-09; WP A to E done (C and D on 2026-12-17, E on 2026-12-18; owner decision 2026-12-18: items list their `fact_keys`, migration `0008_item_fact_keys`, so fees reach the evidence pack).** Design:
+Status: **decisions accepted 2026-12-09; WP A to F done (C and D on 2026-12-17, E on 2026-12-18, F on 2026-12-19; owner decision 2026-12-18: items list their `fact_keys`, migration `0008_item_fact_keys`, so fees reach the evidence pack).** Design:
 [Phase 4 architecture report](PHASE4_ARCHITECTURE_REPORT.md).
 
 Preconditions:

@@ -225,7 +225,12 @@ def test_only_the_copilot_session_route_accepts_api_keys(app: FastAPI) -> None:
     opt_in = re.compile(r"require_permission\([^)]*api_key=True")
     source = (SRC / "copilot" / "routes.py").read_text(encoding="utf-8")
     assert len(opt_in.findall(source)) == 1
-    for other in ("accounts/routes.py", "privacy/routes.py", "knowledge/routes.py"):
+    for other in (
+        "accounts/routes.py",
+        "privacy/routes.py",
+        "knowledge/routes.py",
+        "assistant/routes.py",
+    ):
         assert "api_key=True" not in (SRC / other).read_text(encoding="utf-8")
 
 
@@ -277,6 +282,7 @@ def test_every_product_route_refuses_missing_credentials(app: FastAPI) -> None:
         concrete = concrete.replace("{item_id}", "fixture.passport-renewal")
         concrete = concrete.replace("{fact_key}", "fee.passport_renewal.adult")
         concrete = concrete.replace("{code}", "nl-rotterdam")
+        concrete = concrete.replace("{conversation_id}", str(uuid.uuid4()))
         for method in operations:
             response = client.request(method.upper(), concrete, json={})
             assert response.status_code == 401, (method, path, response.status_code)
