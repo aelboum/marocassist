@@ -203,8 +203,8 @@ history.
 Correction C-9 ([Phase 4 report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md) §11): `docs/AI-PROVIDER-QUALIFICATION.md` is not in
 the installed SaaS-OS package, and the pin has no operator command to set or
 confirm prices (upstream proposal U-13, risk R-10). The steps below follow
-the SaaS-OS source functions instead; the operator runbook is written in
-Phase 4 work package I.
+the SaaS-OS source functions instead. The operator steps are in the
+[AI runbook](../runbooks/AI_OPERATIONS.md) (Phase 4 WP I).
 
 Credentials listed in
 `AI_PROVIDER_CREDENTIALS`, providers/models/aliases/destination policy

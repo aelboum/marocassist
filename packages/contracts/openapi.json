@@ -491,7 +491,7 @@
             "title": "Lang"
           },
           "title": {
-            "maxLength": 120,
+            "maxLength": 2000,
             "minLength": 1,
             "title": "Title",
             "type": "string"
@@ -598,7 +598,7 @@
       "ConversationRename": {
         "properties": {
           "title": {
-            "maxLength": 120,
+            "maxLength": 2000,
             "minLength": 1,
             "title": "Title",
             "type": "string"
@@ -3431,7 +3431,7 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 200,
+              "maxLength": 120,
               "minLength": 1,
               "pattern": "^[\\x21-\\x7e]+$",
               "title": "Idempotency-Key",

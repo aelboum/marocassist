@@ -2,9 +2,9 @@
 
 Date: 2026-11-23. Scope: the design in the
 [Phase 4 architecture report](PHASE4_ARCHITECTURE_REPORT.md). Status:
-**design review only; there is no code to review yet.** A code review
-follows at the end of implementation, as in Phase 3 (§6 of the Phase 3
-review).
+design review (§1–§4), and a code review of the implementation on
+2026-12-21 (§5): **no critical or high findings; the medium finding and
+five of the eight others are fixed.**
 
 ## 1. Assets and trust boundaries
 
@@ -74,3 +74,68 @@ No critical findings.
 - Quota and rate-limit exhaustion: no retry loop, correct status codes.
 - XSS fixtures in answers; log scan for question text.
 - 401/403/404 matrix for every new route.
+
+## 5. Code review of the implementation (2026-12-21)
+
+Scope: the Phase 4 commits on branch `phase-4` (`git diff 269fbf7..HEAD`):
+`marocassist.assistant` (consent, redaction, prompt, gateway, errors,
+service, store, routes, evaluation), the Phase 4 changes to
+`knowledge.evidence`, `knowledge.output_checks` and `knowledge.pii`,
+migrations `0007_assistant` and `0008_item_fact_keys`, configuration,
+the retention job, and the web assistant page with `lib/api.ts` and
+`lib/assistant.ts`. Method: an independent read-only review against
+§2, then each finding reproduced or read in code before it was fixed. The
+reviewer did not read `0008`, `evaluation.py` or `models.py` in depth.
+
+### Findings
+
+| ID | Severity | Location | Finding | Status |
+|---|---|---|---|---|
+| P4-R1 | Medium | `assistant/redact.py` | A zero-width or other invisible character inside a phone number, e-mail address or IBAN hid it from every pattern: `0612\u200b345678` was stored and sent unredacted (reproduced). The output checks already blocked hidden characters; the input side did not | **Fixed:** format (Cf) and control characters other than line breaks and tabs are removed before the patterns run; five canaries with zero-width, word-joiner, bidi and NUL characters |
+| P4-R2 | Low | `assistant/routes.py` | The `Idempotency-Key` header allowed 200 characters, but `client_request_id` is `varchar(120)`: a longer key gave a 500 | **Fixed:** header limit 120; 422 test |
+| P4-R3 | Low | `web/lib/assistant.ts`, `assistant/routes.py` | The web app cut the first question to 60 characters before the server redacted it, so a cut could split an identifier out of reach of the patterns; titles are stored and listed (not sent to the model) | **Fixed:** the client sends the whole question; the server redacts, then shortens to 60 characters; test with a phone number across the cut |
+| P4-R4 | Low | `assistant/service.py` | An unexpected exception from the gateway (a bug) left the question stored without an answer, so every repeat of the key answered `request_in_progress` | **Fixed:** the question is answered with `ai_error` and the class name is logged (`assistant_gateway_failed`); test |
+| P4-R5 | Low | `assistant/eval_run.py` | The staging script refused only `ENVIRONMENT=production` exactly; an unset or misspelt value ran it | **Fixed:** runs only with `staging` or `development`; test with `production`, `Production `, `prod`, empty and unset |
+| P4-R6 | Low | `assistant/prompt.py` | Earlier answers were resent as assistant turns without escaping; a checked answer may contain a fence token | **Fixed:** history answers are escaped like questions; the fence test now covers both roles |
+| P4-R7 | Info | `assistant/routes.py` | The product does not check that a SaaS-OS token quota exists (operator precondition, P4-S3). Rate-limit checks run before the idempotent replay, so a replay counts | Documented in the [AI runbook](../runbooks/AI_OPERATIONS.md) §4 |
+| P4-R8 | Info | `knowledge/output_checks.py` | `uncited_claim` fires only on sentences with a digit or a procedural word; "It is free" passes | Known residual of T4-7; no change |
+| P4-R9 | Info | `web/app/dashboard/assistant/page.tsx` | The `lang` query value of item links was not URL-encoded (it comes from the server) | **Fixed:** `encodeURIComponent` |
+
+### Controls confirmed in code
+
+- **T4-1, T4-2:** `service.ask` redacts before the store and the gateway
+  and only the redacted text is stored or sent; titles are redacted.
+- **T4-3 to T4-6:** questions and history are fenced and escaped; the
+  evidence is in the system message and escaped by `EvidencePack.render`;
+  every answer passes `check_answer`, and a blocked one becomes the
+  fallback without citations.
+- **T4-8:** `enable_ai` turns the policy on last and off again on any
+  failure; `disable_ai` turns it off first; `ensure_ai_on` runs on every
+  question and turns a stray policy off.
+- **T4-9, P4-S5:** only `assistant.consent` imports
+  `saas_os.inference.settings` (import-linter); no route accepts AI
+  settings input.
+- **T4-10:** forced RLS on the three tables; tenant columns in keys and
+  foreign keys; no `UPDATE` grant on messages and citations; every query
+  in `tenant_session_scope` with a tenant predicate; a fixed 404 detail.
+- **Authorisation:** every route needs `marocassist.assistant:{read,use}`
+  and a user principal; API keys are refused.
+- **T4-11, T4-12:** question cap 2,000 characters, body cap 8,000; 700
+  output tokens and 30 s; per-tenant limits per minute and per day that
+  fail closed; a unique index on the question key; no product retry;
+  `possibly_accepted` is never resent automatically.
+- **T4-13:** answers are rendered as text; links come from source cards
+  (`safeExternalUrl`, `rel="noopener noreferrer"`); item links are
+  internal and encoded.
+- **T4-14, T4-15:** logs carry status, codes, finish reason and request
+  ids only; `client_request_id` is `ma:<random message id>`.
+
+### Not covered
+
+- The red-team suite and the evaluation use crafted model outputs. The
+  run against a real model (P4-S2, P4-S8) waits for D-08.
+- No browser end-to-end run of the assistant page (§4 of the
+  implementation plan): the Playwright harness in `e2e/` drives the
+  Docker stack, which has no provider and no product fake.
+- The quota path was tested with the fake's `ai_quota` error, not with a
+  real SaaS-OS entitlement.

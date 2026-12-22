@@ -621,6 +621,13 @@ def test_conversation_routes_create_list_rename_read_and_delete(
     )
     assert renamed.status_code == 200, renamed.text
     assert "j.jansen@example.nl" not in renamed.json()["title"]
+    # Redacted before it is shortened: a cut cannot leave half a number.
+    straddling = client.patch(
+        f"{_base(tenant)}/{conversation}",
+        json={"title": f"{'vraag ' * 9}bel 0612345678 morgen"},
+        headers=headers,
+    ).json()["title"]
+    assert len(straddling) <= 60 and "0612" not in straddling
     listed = client.get(_base(tenant), headers=headers)
     assert [c["conversation_id"] for c in listed.json()] == [conversation]
     detail = client.get(f"{_base(tenant)}/{conversation}", headers=headers)
@@ -696,6 +703,8 @@ def test_a_question_gets_a_cited_answer_once_per_idempotency_key(
     assert [m["role"] for m in detail["messages"]] == ["user", "assistant"]
 
     too_long = _post_question(client, tenant, conversation, headers, key="k3", text="x" * 2001)
+    long_key = _post_question(client, tenant, conversation, headers, key="k" * 121)
+    assert long_key.status_code == 422
     assert (too_long.status_code, too_long.json()["detail"]) == (422, "invalid_question")
 
 

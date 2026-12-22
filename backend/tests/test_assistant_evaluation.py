@@ -139,7 +139,10 @@ def test_the_staging_script_refuses_production_and_a_zero_budget(
 ) -> None:
     args = [str(GOLDEN), "--tenant-id", str(uuid.uuid4()), "--user-id", str(uuid.uuid4())]
     monkeypatch.setattr(eval_run, "_run", lambda a: pytest.fail("must not run"))
-    monkeypatch.setenv("ENVIRONMENT", "production")
+    for refused in ("production", "Production ", "prod", ""):
+        monkeypatch.setenv("ENVIRONMENT", refused)
+        assert eval_run.main([*args, "--max-tokens", "1000"]) == 2
+    monkeypatch.delenv("ENVIRONMENT")
     assert eval_run.main([*args, "--max-tokens", "1000"]) == 2
     monkeypatch.setenv("ENVIRONMENT", "staging")
     assert eval_run.main([*args, "--max-tokens", "0"]) == 2

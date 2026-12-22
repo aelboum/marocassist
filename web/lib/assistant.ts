@@ -29,10 +29,10 @@ export function newRequestKey(): string {
   return crypto.randomUUID();
 }
 
-/** A conversation title from its first question (the server redacts it). */
+/** A conversation title from its first question. The server redacts it
+ * before shortening it, so the whole question is sent. */
 export function titleFrom(question: string): string {
-  const flat = question.replace(/\s+/g, " ").trim();
-  return flat.length <= 60 ? flat : `${flat.slice(0, 59).trimEnd()}…`;
+  return question.replace(/\s+/g, " ").trim();
 }
 
 /** The knowledge items and source ids an answer cites, each once. */

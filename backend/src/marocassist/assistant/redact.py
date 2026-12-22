@@ -17,6 +17,11 @@ they fit. Appointment dates, times, fees and years are left alone: a date
 is only removed next to a birth word, and a phone candidate that contains
 a date is not a phone number. Arabic-Indic digits are matched as digits.
 
+Invisible format characters (zero-width spaces, direction marks, soft
+hyphens; Unicode category Cf) and control characters other than line
+breaks and tabs are removed first: one inside a phone number or an IBAN
+would otherwise hide it from every pattern (code security review P4-R1).
+
 Free text cannot be redacted completely (names, rare formats); the consent
 text asks users not to enter identifiers (security review P4-S1).
 Redaction applies to the user's question only, never to knowledge content
@@ -26,6 +31,7 @@ or source cards.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
@@ -172,6 +178,7 @@ def redact(text: str, lang: str) -> Redaction:
     """`text` with personal data replaced by placeholders in `lang`
     (one of nl, fr, ar, en)."""
     placeholders = PLACEHOLDERS[lang]
+    text = "".join(c for c in text if c in "\n\t" or unicodedata.category(c) not in ("Cf", "Cc"))
     kinds: set[str] = set()
     for kind, pattern, accept in _RULES:
         # Arabic-Indic digits map one to one, so spans in the translated

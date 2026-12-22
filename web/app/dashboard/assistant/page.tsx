@@ -59,7 +59,7 @@ function AnswerSources({ tenantId, message }: { tenantId: string; message: ChatM
       <ul className="small">
         {items.map((item) => (
           <li key={item.item_id}>
-            <Link href={`/dashboard/knowledge/${encodeURIComponent(item.item_id)}?lang=${item.lang ?? message.lang}`}>
+            <Link href={`/dashboard/knowledge/${encodeURIComponent(item.item_id)}?lang=${encodeURIComponent(item.lang ?? message.lang)}`}>
               {t("as.openItem")}: <bdi>{item.title ?? item.item_id}</bdi>
             </Link>
           </li>

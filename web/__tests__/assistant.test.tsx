@@ -120,7 +120,7 @@ describe("assistant helpers", () => {
 
   it("builds a short title and lists cited items and sources once", () => {
     expect(titleFrom("  a\n b ")).toBe("a b");
-    expect(titleFrom("x".repeat(80))).toHaveLength(60);
+    expect(titleFrom("x".repeat(80))).toHaveLength(80);
     const cited = citedSources([
       { label: "S1", item_id: "i", fact_id: null, source_id: "s" },
       { label: "S2", item_id: "i", fact_id: null, source_id: "s" },

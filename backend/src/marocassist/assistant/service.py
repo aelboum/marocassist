@@ -231,6 +231,13 @@ async def ask(
     except AssistantError as exc:
         await save(failed(exc.code, str(exc.request_id) if exc.request_id else None))
         raise
+    except Exception as exc:
+        # An unexpected failure still answers the stored question, so a
+        # repeat of the key replays an error instead of `request_in_progress`
+        # for ever (code security review P4-R4). Only the class is logged.
+        logger.error("assistant_gateway_failed", extra={"error": type(exc).__name__})
+        await save(failed("ai_error"))
+        raise AssistantError("ai_error", 502) from exc
     text, status, codes = _answer(pack, completion)
     return await save(
         NewMessage(

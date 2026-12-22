@@ -142,7 +142,11 @@ class ExchangeOut(BaseModel):
     redacted: list[str]
 
 
-Title = Annotated[str, Field(min_length=1, max_length=120)]
+# Long enough for a whole first question: the server redacts before it
+# shortens, so a cut can never split an identifier out of reach of the
+# patterns (code security review P4-R3).
+Title = Annotated[str, Field(min_length=1, max_length=service.MAX_QUESTION_CHARS)]
+TITLE_CHARS = 60
 
 
 class ConversationCreate(BaseModel):
@@ -160,9 +164,10 @@ class QuestionIn(BaseModel):
     text: str = Field(max_length=4 * service.MAX_QUESTION_CHARS)
 
 
-# Printable ASCII without spaces; stored as the question's `client_request_id`.
+# Printable ASCII without spaces; stored as the question's `client_request_id`
+# (varchar(120), so longer keys are refused here, not by the database).
 IdempotencyKey = Annotated[
-    str, Header(alias="Idempotency-Key", min_length=1, max_length=200, pattern=r"^[\x21-\x7e]+$")
+    str, Header(alias="Idempotency-Key", min_length=1, max_length=120, pattern=r"^[\x21-\x7e]+$")
 ]
 
 
@@ -192,7 +197,9 @@ def _not_found() -> HTTPException:
 
 
 def _clean_title(title: str, lang: str) -> str:
-    cleaned = redact(title.strip(), lang).text[:120].strip()
+    cleaned = " ".join(redact(title, lang).text.split())
+    if len(cleaned) > TITLE_CHARS:
+        cleaned = f"{cleaned[: TITLE_CHARS - 1].rstrip()}\u2026"
     if not cleaned:
         raise HTTPException(status_code=422, detail="invalid_title")
     return cleaned

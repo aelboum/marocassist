@@ -58,3 +58,25 @@ def test_kinds_are_sorted_and_unique() -> None:
 
 def test_every_language_has_every_placeholder() -> None:
     assert all(set(p) == set(PLACEHOLDERS["nl"]) for p in PLACEHOLDERS.values())
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("bel 0612\u200b345678", "phone"),
+        ("mail john\u200d@example.invalid", "email"),
+        ("iban NL91\u2060ABNA0417164300", "iban"),
+        ("bel 06\u202e12345678", "phone"),
+        ("bel 06\x0012345678", "phone"),
+    ],
+)
+def test_invisible_characters_do_not_hide_identifiers(text: str, kind: str) -> None:
+    # Code security review P4-R1: a zero-width or control character inside
+    # an identifier hid it from every pattern.
+    result = redact(text, "nl")
+    assert kind in result.kinds
+    assert not any(ch.isdigit() for ch in result.text.split()[-1])
+
+
+def test_line_breaks_survive_redaction() -> None:
+    assert redact("eerste regel\ntweede\tregel", "nl").text == "eerste regel\ntweede\tregel"

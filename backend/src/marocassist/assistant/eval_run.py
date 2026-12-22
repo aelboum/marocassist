@@ -5,7 +5,8 @@
 
 Preconditions (operator, not this script):
 
-- staging, never production: the script refuses `ENVIRONMENT=production`;
+- staging, never production: the script runs only with `ENVIRONMENT` set to
+  `staging` or `development`;
 - the eval fixture content is published (`marocassist.knowledge.loader`);
 - `U` owns the tenant `T`, has turned the AI assistant on (consent), and the
   tenant has a SaaS-OS token quota or budget: that is the hard cost cap.
@@ -78,8 +79,10 @@ async def _run(args: argparse.Namespace) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = _arguments(argv)
-    if os.environ.get("ENVIRONMENT") == "production":
-        print("refused: the evaluation runs on staging only", file=sys.stderr)
+    # Explicit allow-list: an unset or misspelt value never reaches a real
+    # provider (code security review P4-R5).
+    if os.environ.get("ENVIRONMENT", "").strip().lower() not in ("staging", "development"):
+        print("refused: set ENVIRONMENT=staging (never production)", file=sys.stderr)
         return 2
     if args.max_tokens < 1:
         print("refused: --max-tokens must be at least 1", file=sys.stderr)

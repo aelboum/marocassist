@@ -1,7 +1,7 @@
 """Product fake of the assistant gateway (gap G-1): no model, no SaaS-OS
 inference. It records every prompt it receives, so tests can assert what
 would have left the product, and answers with scripted replies or raises a
-scripted `AssistantError`."""
+scripted exception (an `AssistantError`, or any other to test a bug)."""
 
 from __future__ import annotations
 
@@ -9,18 +9,17 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from marocassist.assistant.errors import AssistantError
 from marocassist.assistant.gateway import Completion, Prompt
 
 
 @dataclass
 class FakeGateway:
-    replies: list[str | AssistantError] = field(default_factory=list)
+    replies: list[str | Exception] = field(default_factory=list)
     finish_reason: str = "stop"
     calls: list[tuple[Prompt, str]] = field(default_factory=list)
 
     @classmethod
-    def answering(cls, *replies: str | AssistantError) -> FakeGateway:
+    def answering(cls, *replies: str | Exception) -> FakeGateway:
         return cls(replies=list(replies))
 
     def sent(self) -> Iterable[str]:
@@ -34,7 +33,7 @@ class FakeGateway:
     ) -> Completion:
         self.calls.append((prompt, client_request_id))
         reply = self.replies.pop(0)
-        if isinstance(reply, AssistantError):
+        if isinstance(reply, Exception):
             raise reply
         return Completion(
             text=reply,

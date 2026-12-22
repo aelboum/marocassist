@@ -67,6 +67,8 @@ def render(pack: EvidencePack, *, question: str, history: Sequence[tuple[str, st
     )
     turns: list[Turn] = []
     for earlier, answer in trim_history(history):
-        turns += [Turn("user", fence(earlier)), Turn("assistant", answer)]
+        # Earlier answers are escaped too: a checked answer may still hold a
+        # fence token (code security review P4-R6).
+        turns += [Turn("user", fence(earlier)), Turn("assistant", escape(answer))]
     turns.append(Turn("user", fence(question)))
     return Prompt(system=system, turns=tuple(turns), template_version=TEMPLATE_VERSION)
