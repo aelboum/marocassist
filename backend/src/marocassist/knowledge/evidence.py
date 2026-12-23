@@ -78,6 +78,8 @@ class EvidenceFact:
     value_status: str
     verified_at: date
     cards: tuple[str, ...]
+    # The fact row behind this value, stored with an answer's citations.
+    fact_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -321,6 +323,7 @@ def assemble(
                     value_status=value.status,
                     verified_at=value.verified_at,
                     cards=registry.add(value.sources),
+                    fact_id=value.fact_id,
                 )
             )
     return EvidencePack(
@@ -345,7 +348,9 @@ def build_evidence(
     now: datetime | None = None,
     session_factory: Any = None,
 ) -> EvidencePack:
-    """Search, fetch and assemble. Raises `fts.SearchTimeout`."""
+    """Search, fetch and assemble. The facts are `fact_keys` and then the
+    fact keys of the matched items, in hit order (at most `MAX_FACT_KEYS`).
+    Raises `fts.SearchTimeout`."""
     today = today or date.today()
     result = retrieval.search(
         query,
@@ -365,8 +370,9 @@ def build_evidence(
     if ids:
         with fts.search_session(session_factory=session_factory) as session:
             docs = {str(d["item_id"]): d for d in fts.fetch_items(session, ids)}
+    item_fact_keys = [k for i in ids if i in docs for k in docs[i].get("fact_keys") or ()]
     facts = [
         catalogue.get_fact(key, consulate=consulate, today=today, session_factory=session_factory)
-        for key in list(dict.fromkeys(fact_keys))[:MAX_FACT_KEYS]
+        for key in list(dict.fromkeys([*fact_keys, *item_fact_keys]))[:MAX_FACT_KEYS]
     ]
     return assemble(hits, docs, facts, lang=lang, consulate=consulate, today=today, now=now)

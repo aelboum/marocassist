@@ -249,6 +249,12 @@ def _allowed_hosts(allowed: frozenset[str]) -> set[str]:
     return {re.sub(r"^https?://", "", a).split("/", 1)[0].lower() for a in allowed}
 
 
+def cited_labels(text: str) -> tuple[str, ...]:
+    """The evidence labels (`S1`, `F2`) an answer cites, in order, once each."""
+    found = _LABEL.findall(" ".join(_CITATION.findall(text)))
+    return tuple(dict.fromkeys(found))
+
+
 def fallback_reply(pack: EvidencePack) -> str:
     """The fixed reply, with the pack's official source cards."""
     lang = _lang(pack)

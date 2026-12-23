@@ -200,6 +200,9 @@ class Item(_Model):
     country_scope: list[Country] = Field(min_length=1, max_length=10)
     consulate_scope: list[ConsulateCode] = Field(default_factory=list, max_length=20)
     topic_keys: list[TopicKey] = Field(default_factory=list, max_length=10)
+    # The facts (fees, ...) an answer from this item may state; the
+    # assistant puts them in the evidence pack with the item.
+    fact_keys: list[FactKey] = Field(default_factory=list, max_length=10)
     status: Literal["published", "withdrawn"]
     version: Annotated[int, Field(ge=1)]
     review_due_at: date

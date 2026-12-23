@@ -40,14 +40,18 @@ async function errorCode(response: Response): Promise<string> {
 }
 
 export function createApiClient(fetchImpl: FetchLike = (input, init) => fetch(input, init)) {
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function request<T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
     if (!path.startsWith("/v1/") && !path.startsWith("/auth/")) {
       throw new Error("API paths must be relative /v1/ or /auth/ paths");
     }
     const response = await fetchImpl(path, {
       method,
       credentials: "same-origin",
-      headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
+      headers: {
+        Accept: "application/json",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...extra,
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     });
@@ -86,6 +90,31 @@ export function createApiClient(fetchImpl: FetchLike = (input, init) => fetch(in
     readConsents: (tenantId: string) => request<Consent[]>("GET", tenant(tenantId, "consents")),
     setConsent: (tenantId: string, purpose: string, granted: boolean, version: string) =>
       request<Consent[]>("PUT", tenant(tenantId, `consents/${encodeURIComponent(purpose)}`), { granted, version }),
+    // Phase 4: whether the AI assistant is on. Turning it on and off is the
+    // `ai_assistant` consent (setConsent), which also changes the tenant's AI
+    // policy on the server.
+    aiStatus: (tenantId: string) => request<AIStatus>("GET", tenant(tenantId, "assistant/ai/status")),
+    aiLimits: (tenantId: string) => request<AILimits>("GET", tenant(tenantId, "ai/limits")),
+    listConversations: (tenantId: string) =>
+      request<Conversation[]>("GET", tenant(tenantId, "assistant/conversations")),
+    readConversation: (tenantId: string, id: string) =>
+      request<ConversationDetail>("GET", tenant(tenantId, `assistant/conversations/${encodeURIComponent(id)}`)),
+    createConversation: (tenantId: string, title: string, lang: string) =>
+      request<Conversation>("POST", tenant(tenantId, "assistant/conversations"), { title, lang }),
+    renameConversation: (tenantId: string, id: string, title: string) =>
+      request<Conversation>("PATCH", tenant(tenantId, `assistant/conversations/${encodeURIComponent(id)}`), { title }),
+    deleteConversation: (tenantId: string, id: string) =>
+      request<void>("DELETE", tenant(tenantId, `assistant/conversations/${encodeURIComponent(id)}`)),
+    deleteAllConversations: (tenantId: string) => request<void>("DELETE", tenant(tenantId, "assistant/conversations")),
+    // The key makes a resend of the same question return the stored answer
+    // instead of a second model call.
+    ask: (tenantId: string, id: string, text: string, idempotencyKey: string) =>
+      request<Exchange>(
+        "POST",
+        tenant(tenantId, `assistant/conversations/${encodeURIComponent(id)}/messages`),
+        { text },
+        { "Idempotency-Key": idempotencyKey },
+      ),
     exportAccount: (tenantId: string) => request<Record<string, unknown>>("GET", tenant(tenantId, "account/export")),
     readDeletionRequest: (tenantId: string) =>
       request<DeletionRequest>("GET", tenant(tenantId, "account/deletion-request")),
@@ -147,6 +176,36 @@ export type Consent = {
   decided_at: string;
   current_version: string;
 };
+export const AI_CONSENT_PURPOSE = "ai_assistant";
+export type AIStatus = {
+  state: "on" | "off" | "consent_outdated" | "unavailable";
+  consent_granted: boolean;
+  consent_version: string;
+};
+export type AILimits = {
+  token_quota: { state: string; limit: number | null; used: number | null; remaining: number | null; basis: string };
+};
+// Assistant (Phase 4), mirroring packages/contracts/openapi.json.
+export type Conversation = {
+  conversation_id: string;
+  title: string;
+  lang: string;
+  created_at: string;
+  last_activity_at: string;
+};
+export type Citation = { label: string; item_id: string | null; fact_id: string | null; source_id: string | null };
+export type ChatMessage = {
+  message_id: string;
+  role: "user" | "assistant";
+  text: string;
+  lang: string;
+  /** Answers only. "error": `text` is the error code. */
+  status: "answered" | "fallback" | "fixed_reply" | "error" | null;
+  created_at: string;
+  citations: Citation[];
+};
+export type ConversationDetail = Conversation & { messages: ChatMessage[] };
+export type Exchange = { question: ChatMessage; answer: ChatMessage; redacted: string[] };
 export type DeletionRequest = { requested: boolean; requested_at: string | null };
 export type Device = { id: string; status: string; created_at: string; key_expires_at: string | null };
 

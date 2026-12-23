@@ -6,6 +6,7 @@
   "country_scope": [
     "NL"
   ],
+  "fact_keys": ["fee.national_id_card.adult"],
   "topic_keys": [
     "national_id"
   ],

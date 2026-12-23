@@ -1,8 +1,11 @@
 # ADR-0008: Assistant orchestration on governed inference
 
-Status: **Proposed** (Phase 4 design, 2026-11-23). The owner accepted the
-decisions P4-D1 to P4-D11 on 2026-12-09; this ADR moves to Accepted when
-Phase 4 is implemented (implementation plan, WP I).
+Status: **Accepted** (2026-12-21). Proposed 2026-11-23; the owner accepted
+the decisions P4-D1 to P4-D11 on 2026-12-09. **Implemented** on branch
+`phase-4` (2026-12-17 to 2026-12-21, not yet merged); see
+[Implementation](#implementation-phase-4) below and the
+[Phase 4 report](../phase-4/PHASE4_REPORT.md). The provider (D-08) is
+not chosen yet: nothing has been sent to a real model.
 Context: [Phase 4 architecture report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md).
 
 ## Decision
@@ -62,3 +65,41 @@ Context: [Phase 4 architecture report](../phase-4/PHASE4_ARCHITECTURE_REPORT.md)
   operator command at the pin (R-10, U-13, P4-D5).
 - The answer quality bar can only be measured for real after real
   content is published.
+
+## Implementation (Phase 4)
+
+- **Modules** in `marocassist.assistant`: `consent` (enable, disable,
+  reconcile, per-request check), `redact`, `prompt` (template
+  `templates/answer_v1.txt`), `gateway` (the only `run_inference` call),
+  `errors` (all 18 public error classes mapped to 7 user codes), `service`
+  (the pipeline), `store`, `routes`, `evaluation` and `eval_run`.
+  Import-linter: only `gateway` and `errors` import `saas_os.inference`,
+  only `consent` imports its settings, and `knowledge` and `copilot` never
+  import `assistant`.
+- **Data:** migration `0007_assistant` (`assistant_conversations`,
+  `assistant_messages`, `assistant_citations`; forced RLS; purge
+  participant, export section, 12-month retention job
+  `marocassist_assistant_retention`). Migration `0008_item_fact_keys`
+  links knowledge items to their facts so fees reach the evidence pack
+  (owner decision 2026-12-18).
+- **Permissions:** `marocassist.assistant:{read,use}`, plus the AI
+  permissions for the owner role (P4-D2), granted to existing tenants by
+  `0003_owner_assistant`.
+- **Routes** under `/v1/tenants/{tenant_id}`: `GET /ai/status`;
+  conversations (list, create, read, rename, delete, delete all); `POST
+  /conversations/{id}/messages` with a required `Idempotency-Key`; the
+  SaaS-OS `ai_usage` router. The AI consent goes through the existing
+  `PUT /consents/ai_assistant`.
+- **Web:** `/dashboard/assistant` in NL, FR, AR and EN, with RTL; the AI
+  switch in onboarding and settings.
+- **Operator steps:** [AI runbook](../runbooks/AI_OPERATIONS.md).
+
+### Deviations from the decision
+
+- SaaS-OS residency tags are lower case: the tenant preference is `eu`,
+  not `EU`.
+- The product rate limit applies to repeated requests with the same
+  idempotency key too (code security review P4-R7).
+- Invisible characters are removed from questions before redaction
+  (P4-R1). The stored question is therefore not byte-identical to what
+  the user typed, even where nothing was redacted.

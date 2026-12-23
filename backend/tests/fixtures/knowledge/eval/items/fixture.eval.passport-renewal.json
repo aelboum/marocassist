@@ -6,6 +6,7 @@
   "country_scope": [
     "NL"
   ],
+  "fact_keys": ["fee.passport_renewal.adult", "fee.passport_renewal.minor"],
   "topic_keys": [
     "passport"
   ],

@@ -13,6 +13,8 @@ from tests.test_unit import CONTRACT
 from marocassist.app import create_app
 
 CONTRACT.write_text(
-    json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n",
+    encoding="utf-8",
+    newline="\n",  # the repository is LF; Windows would otherwise write CRLF
 )
 print(f"wrote {CONTRACT}")

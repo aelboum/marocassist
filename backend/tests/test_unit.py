@@ -62,6 +62,74 @@ def test_no_module_imports_the_saas_os_control_plane() -> None:
     assert offenders == []
 
 
+def _inference_imports(path: Path) -> tuple[bool, bool]:
+    """Whether `path` imports `saas_os.inference` other than its `settings`
+    subpackage, and whether it imports `settings` (in either import form)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    inference = settings = False
+    for node in ast.walk(tree):
+        modules: list[tuple[str, list[str]]] = []
+        if isinstance(node, ast.Import):
+            modules = [(alias.name, []) for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules = [(node.module, [alias.name for alias in node.names])]
+        for module, names in modules:
+            if module == "saas_os.inference.settings" or module.startswith(
+                "saas_os.inference.settings."
+            ):
+                settings = True
+            elif module == "saas_os.inference":
+                if "settings" in names:
+                    settings = True
+                if any(name != "settings" for name in names) or not names:
+                    inference = True
+            elif module.startswith("saas_os.inference."):
+                inference = True
+    return inference, settings
+
+
+# Phase 4 (architecture report section 5.1): only the gateway and the error
+# mapping use governed inference; only the consent module changes tenant AI
+# settings. `marocassist.permissions` needs neither: it names the AI
+# permissions as plain pairs.
+INFERENCE_IMPORTERS = frozenset({("assistant", "gateway.py"), ("assistant", "errors.py")})
+SETTINGS_IMPORTERS = frozenset({("assistant", "consent.py")})
+
+
+def test_only_the_gateway_and_errors_import_saas_os_inference() -> None:
+    offenders = [
+        str(p.relative_to(SRC))
+        for p in SRC.rglob("*.py")
+        if _inference_imports(p)[0] and p.relative_to(SRC).parts not in INFERENCE_IMPORTERS
+    ]
+    assert offenders == []
+
+
+def test_only_assistant_consent_imports_inference_settings() -> None:
+    offenders = [
+        str(p.relative_to(SRC))
+        for p in SRC.rglob("*.py")
+        if _inference_imports(p)[1] and p.relative_to(SRC).parts not in SETTINGS_IMPORTERS
+    ]
+    assert offenders == []
+
+
+def test_inference_import_check_sees_every_import_form(tmp_path: Path) -> None:
+    cases = {
+        "import saas_os.inference": (True, False),
+        "from saas_os.inference import run_inference": (True, False),
+        "from saas_os.inference import settings": (False, True),
+        "from saas_os.inference.settings import grant_destination": (False, True),
+        "import saas_os.inference.settings": (False, True),
+        "from saas_os.inference import settings, UseCase": (True, True),
+        "from saas_os.core.rbac import register_permission": (False, False),
+    }
+    for source, expected in cases.items():
+        path = tmp_path / "case.py"
+        path.write_text(source + "\n", encoding="utf-8")
+        assert _inference_imports(path) == expected, source
+
+
 # The publishing loader runs at deploy time under the migrations role; it is
 # kept out of the running app by an import-linter contract (pyproject.toml).
 SQLALCHEMY_EXCEPTIONS = frozenset({("knowledge", "loader.py"), ("knowledge", "fts.py")})
@@ -157,7 +225,12 @@ def test_only_the_copilot_session_route_accepts_api_keys(app: FastAPI) -> None:
     opt_in = re.compile(r"require_permission\([^)]*api_key=True")
     source = (SRC / "copilot" / "routes.py").read_text(encoding="utf-8")
     assert len(opt_in.findall(source)) == 1
-    for other in ("accounts/routes.py", "privacy/routes.py", "knowledge/routes.py"):
+    for other in (
+        "accounts/routes.py",
+        "privacy/routes.py",
+        "knowledge/routes.py",
+        "assistant/routes.py",
+    ):
         assert "api_key=True" not in (SRC / other).read_text(encoding="utf-8")
 
 
@@ -209,6 +282,7 @@ def test_every_product_route_refuses_missing_credentials(app: FastAPI) -> None:
         concrete = concrete.replace("{item_id}", "fixture.passport-renewal")
         concrete = concrete.replace("{fact_key}", "fee.passport_renewal.adult")
         concrete = concrete.replace("{code}", "nl-rotterdam")
+        concrete = concrete.replace("{conversation_id}", str(uuid.uuid4()))
         for method in operations:
             response = client.request(method.upper(), concrete, json={})
             assert response.status_code == 401, (method, path, response.status_code)
@@ -319,10 +393,12 @@ def test_later_permissions_reach_existing_tenants_through_a_grant_migration() ->
 
     from marocassist.permissions import (
         GRANT_NAMESPACE,
+        OWNER_AI_PERMISSIONS,
         OWNER_ROLE,
         PERMISSION_GRANT_MIGRATIONS,
         PHASE_2_PERMISSIONS,
         PHASE_3_PERMISSIONS,
+        PHASE_4_PERMISSIONS,
     )
 
     validate_permission_grant_migrations(PERMISSION_GRANT_MIGRATIONS, namespace=GRANT_NAMESPACE)
@@ -332,12 +408,149 @@ def test_later_permissions_reach_existing_tenants_through_a_grant_migration() ->
         if migration.role_name == OWNER_ROLE
         for permission in migration.permissions
     }
-    assert set(PHASE_2_PERMISSIONS) | set(PHASE_3_PERMISSIONS) <= granted
+    later = (
+        set(PHASE_2_PERMISSIONS)
+        | set(PHASE_3_PERMISSIONS)
+        | set(PHASE_4_PERMISSIONS)
+        | set(OWNER_AI_PERMISSIONS)
+    )
+    assert later <= granted
     # Applied migrations are never edited (append-only).
     assert [m.id for m in PERMISSION_GRANT_MIGRATIONS] == [
         "0001_owner_profile_consent_account",
         "0002_owner_knowledge",
+        "0003_owner_assistant",
     ]
+
+
+def test_owner_ai_permissions_are_the_p4_d2_subset_of_saas_os_ai_permissions() -> None:
+    from saas_os.inference import AI_PERMISSIONS
+
+    from marocassist.permissions import OWNER_AI_PERMISSIONS, OWNER_ROLE, ROLE_PERMISSIONS
+
+    assert set(OWNER_AI_PERMISSIONS) <= set(AI_PERMISSIONS)
+    assert set(OWNER_AI_PERMISSIONS) == {
+        ("ai.inference", "run"),
+        ("ai.policy", "read"),
+        ("ai.policy", "manage"),
+        ("ai.usage", "read"),
+    }
+    owner = set(ROLE_PERMISSIONS[OWNER_ROLE])
+    assert set(OWNER_AI_PERMISSIONS) <= owner
+    # No product feature needs these; a budget or credential change stays
+    # with the operator.
+    assert ("ai.budget", "manage") not in owner
+    assert ("ai.credential", "manage") not in owner
+
+
+def test_copilot_client_role_holds_no_ai_permission() -> None:
+    from marocassist.permissions import COPILOT_CLIENT_ROLE, ROLE_PERMISSIONS
+
+    assert not any(r.startswith("ai.") for r, _ in ROLE_PERMISSIONS[COPILOT_CLIENT_ROLE])
+
+
+# --- Assistant platform wiring (Phase 4, WP A) ------------------------------------
+
+
+def test_assistant_use_case_matches_the_design() -> None:
+    from marocassist.assistant.gateway import ASSISTANT_USE_CASE, USE_CASE_NAME
+
+    assert USE_CASE_NAME == "marocassist.assistant.answer"
+    assert ASSISTANT_USE_CASE.name == USE_CASE_NAME
+    assert ASSISTANT_USE_CASE.max_classification == "tenant_data"
+    assert ASSISTANT_USE_CASE.part_kinds == frozenset({"text"})
+    assert ASSISTANT_USE_CASE.max_parts == 32
+    assert ASSISTANT_USE_CASE.max_input_bytes == 48_000
+    assert ASSISTANT_USE_CASE.required_capabilities == frozenset()
+
+
+def test_assistant_use_case_registration_is_idempotent_and_exclusive() -> None:
+    from saas_os.inference import UseCase, UseCaseRegistrationError, register_use_case
+
+    from marocassist.assistant.gateway import USE_CASE_NAME, register_assistant_use_case
+
+    register_assistant_use_case()
+    register_assistant_use_case()  # identical: a no-op
+    with pytest.raises(UseCaseRegistrationError):
+        register_use_case(UseCase(name=USE_CASE_NAME, max_classification="sensitive"))
+
+
+def test_create_app_registers_the_assistant_use_case() -> None:
+    from saas_os.inference import UseCase, UseCaseRegistrationError, register_use_case
+
+    from marocassist.app import create_app
+    from marocassist.assistant.gateway import USE_CASE_NAME
+
+    create_app()
+    with pytest.raises(UseCaseRegistrationError):
+        register_use_case(UseCase(name=USE_CASE_NAME, max_classification="none"))
+
+
+def test_ai_settings_default_to_the_ma_chat_alias_and_no_destination(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from marocassist import config
+
+    monkeypatch.delenv("MAROCASSIST_AI_ALIAS", raising=False)
+    monkeypatch.delenv("MAROCASSIST_AI_DESTINATIONS", raising=False)
+    config.get_ai_settings.cache_clear()
+    try:
+        settings = config.get_ai_settings()
+        assert settings.alias == "ma-chat"
+        assert settings.destinations == ()
+    finally:
+        config.get_ai_settings.cache_clear()
+
+
+def test_ai_destinations_are_parsed_on_the_first_slash(monkeypatch: pytest.MonkeyPatch) -> None:
+    from marocassist import config
+
+    monkeypatch.setenv("MAROCASSIST_AI_ALIAS", "ma-chat.eu")
+    monkeypatch.setenv(
+        "MAROCASSIST_AI_DESTINATIONS", " acme/acme-chat-1 , eu_host/org/model:2024-11 "
+    )
+    config.get_ai_settings.cache_clear()
+    try:
+        settings = config.get_ai_settings()
+        assert settings.alias == "ma-chat.eu"
+        assert settings.destinations == (
+            config.AIDestination("acme", "acme-chat-1"),
+            config.AIDestination("eu_host", "org/model:2024-11"),
+        )
+    finally:
+        config.get_ai_settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    ("variable", "value"),
+    [
+        ("MAROCASSIST_AI_ALIAS", "Ma Chat"),
+        ("MAROCASSIST_AI_ALIAS", "-chat"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme"),
+        ("MAROCASSIST_AI_DESTINATIONS", "Acme/model"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme/"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme/model one"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme/m1,acme/m1"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme/m1,"),
+        ("MAROCASSIST_AI_DESTINATIONS", "acme/" + "m" * 201),
+        ("MAROCASSIST_AI_DESTINATIONS", ",".join(f"acme/m{i}" for i in range(9))),
+    ],
+)
+def test_invalid_ai_settings_are_refused_by_name(
+    monkeypatch: pytest.MonkeyPatch, variable: str, value: str
+) -> None:
+    from marocassist import config
+
+    monkeypatch.delenv("MAROCASSIST_AI_ALIAS", raising=False)
+    monkeypatch.delenv("MAROCASSIST_AI_DESTINATIONS", raising=False)
+    monkeypatch.setenv(variable, value)
+    config.get_ai_settings.cache_clear()
+    try:
+        with pytest.raises(config.ConfigurationError, match=variable) as raised:
+            config.get_ai_settings()
+        assert value.strip() not in str(raised.value) or not value.strip()
+    finally:
+        config.get_ai_settings.cache_clear()
 
 
 def test_personal_tenant_name_is_stable_and_opaque() -> None:

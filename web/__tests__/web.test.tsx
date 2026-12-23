@@ -8,6 +8,7 @@ import { LocaleProvider } from "@/lib/locale-context";
 import { useSession } from "@/lib/session";
 import { buildCsp } from "@/proxy";
 import { Onboarding } from "@/components/Onboarding";
+import { AIAssistantSwitch } from "@/components/AIAssistantSwitch";
 import { CONSULATE_CODES, consulateKey } from "@/lib/i18n";
 import { readFileSync } from "node:fs";
 import { fireEvent } from "@testing-library/react";
@@ -207,5 +208,86 @@ describe("onboarding form", () => {
     expect(submit.disabled).toBe(false);
     const names = Array.from(document.querySelectorAll("input, select")).map((el) => el.getAttribute("name"));
     expect(names.sort()).toEqual(["age_confirmed", "consulate", "display_name", "privacy_notice", "product_emails"]);
+  });
+});
+
+describe("AI assistant consent (Phase 4)", () => {
+  type Call = { method: string; url: string; body: unknown };
+
+  function stubServer(states: string[]) {
+    const calls: Call[] = [];
+    let next = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) => {
+        const method = init?.method ?? "GET";
+        calls.push({ method, url: String(input), body: init?.body ? JSON.parse(String(init.body)) : null });
+        if (method === "PUT") return jsonResponse(200, []);
+        const state = states[Math.min(next++, states.length - 1)];
+        return jsonResponse(200, { state, consent_granted: state === "on", consent_version: "2026-12-draft" });
+      }),
+    );
+    return calls;
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("turns the assistant on through the ai_assistant consent with the server's version", async () => {
+    const calls = stubServer(["off", "on"]);
+    render(
+      <LocaleProvider locale="en">
+        <AIAssistantSwitch tenantId="t1" />
+      </LocaleProvider>,
+    );
+    const box = (await screen.findByTestId("consent-ai-assistant")) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(screen.getByText(t("en", "aiConsentNote"))).toBeTruthy();
+    fireEvent.click(box);
+    await waitFor(() => expect((screen.getByTestId("consent-ai-assistant") as HTMLInputElement).checked).toBe(true));
+    const put = calls.find((c) => c.method === "PUT");
+    expect(put?.url).toBe("/v1/tenants/t1/consents/ai_assistant");
+    expect(put?.body).toEqual({ granted: true, version: "2026-12-draft" });
+  });
+
+  it("offers no switch when the deployment has no AI", async () => {
+    stubServer(["unavailable"]);
+    render(
+      <LocaleProvider locale="en">
+        <AIAssistantSwitch tenantId="t1" />
+      </LocaleProvider>,
+    );
+    expect(await screen.findByText(t("en", "aiUnavailable"))).toBeTruthy();
+    expect(screen.queryByTestId("consent-ai-assistant")).toBeNull();
+  });
+
+  it("asks again after the consent text changed", async () => {
+    stubServer(["consent_outdated"]);
+    render(
+      <LocaleProvider locale="nl">
+        <AIAssistantSwitch tenantId="t1" />
+      </LocaleProvider>,
+    );
+    expect(await screen.findByText(t("nl", "aiConsentOutdated"))).toBeTruthy();
+    expect((screen.getByTestId("consent-ai-assistant") as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("offers the assistant as an optional, unticked box in onboarding when available", async () => {
+    stubServer(["off"]);
+    render(
+      <LocaleProvider locale="nl">
+        <Onboarding
+          tenantId="t1"
+          status={{
+            onboarded: false,
+            privacy_notice_current: false,
+            privacy_notice_version: "2026-11-draft",
+            consulates: [...CONSULATE_CODES],
+          }}
+          onDone={() => undefined}
+        />
+      </LocaleProvider>,
+    );
+    await waitFor(() => expect(document.querySelector('input[name="ai_assistant"]')).not.toBeNull());
+    expect((document.querySelector('input[name="ai_assistant"]') as HTMLInputElement).checked).toBe(false);
   });
 });

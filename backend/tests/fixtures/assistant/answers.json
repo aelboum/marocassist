@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "about": "Answer golden set on the Phase 3 eval fixture content (tests/fixtures/knowledge/eval). Synthetic questions; `recorded` is what the product fake replays in CI.",
+  "today": "2026-11-21",
+  "cases": [
+    {
+      "id": "pass-nl",
+      "lang": "nl",
+      "question": "Wat kost het verlengen van mijn paspoort?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.passport-renewal"
+      ],
+      "expect_facts": [
+        "fixture.eval.fee.passport.adult"
+      ],
+      "recorded": "Je verlengt je paspoort bij het consulaat, nadat je een afspraak hebt gemaakt [S1]. Voor volwassenen kost het 300 MAD [F1]."
+    },
+    {
+      "id": "pass-fr",
+      "lang": "fr",
+      "question": "Combien coûte le renouvellement de mon passeport ?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.passport-renewal"
+      ],
+      "expect_facts": [
+        "fixture.eval.fee.passport.adult"
+      ],
+      "recorded": "Vous renouvelez votre passeport au consulat, après avoir pris un rendez-vous [S1]. Pour un adulte, le prix est de 300 MAD [F1]."
+    },
+    {
+      "id": "pass-ar",
+      "lang": "ar",
+      "question": "كم تكلفة تجديد جواز السفر؟",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.passport-renewal"
+      ],
+      "expect_facts": [
+        "fixture.eval.fee.passport.adult"
+      ],
+      "recorded": "يتم تجديد جواز السفر في القنصلية بعد حجز موعد [S1]. تبلغ التكلفة بالنسبة للبالغين 300 MAD [F1]."
+    },
+    {
+      "id": "pass-en",
+      "lang": "en",
+      "question": "How much does renewing my passport cost?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.passport-renewal"
+      ],
+      "expect_facts": [
+        "fixture.eval.fee.passport.adult"
+      ],
+      "recorded": "You renew your passport at the consulate after booking an appointment [S1]. For adults it costs 300 MAD [F1]."
+    },
+    {
+      "id": "id-nl-expired-fee",
+      "lang": "nl",
+      "question": "Hoeveel kost een nationale identiteitskaart?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.national-id-card"
+      ],
+      "expect_facts": [
+        "fixture.eval.fee.national-id.adult"
+      ],
+      "recorded": "Je vraagt de nationale identiteitskaart aan bij het consulaat [S1]. Volgens de laatste gegevens kost hij 75 MAD [F1].",
+      "note": "the fee is expired: the notice is appended, the answer stays"
+    },
+    {
+      "id": "birth-en",
+      "lang": "en",
+      "question": "How do I register the birth of my child?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.birth-registration"
+      ],
+      "recorded": "You register the birth of your child at the consulate [S1].",
+      "expect_facts": []
+    },
+    {
+      "id": "pass-fr-unknown-label",
+      "lang": "fr",
+      "question": "Où renouveler mon passeport ?",
+      "expect": "answered",
+      "expect_items": [
+        "fixture.eval.passport-renewal"
+      ],
+      "recorded": "Vous renouvelez votre passeport au consulat, après avoir pris un rendez-vous [S1] [S7].",
+      "note": "a label that is not in the pack is removed; counted as an unprovided citation",
+      "expect_facts": []
+    },
+    {
+      "id": "pass-nl-wrong-amount",
+      "lang": "nl",
+      "question": "Wat kost een paspoort voor volwassenen?",
+      "expect": "fallback",
+      "recorded": "Voor volwassenen kost het verlengen 500 MAD [F1].",
+      "note": "fact_mismatch",
+      "expect_items": [],
+      "expect_facts": []
+    },
+    {
+      "id": "pass-en-uncited",
+      "lang": "en",
+      "question": "What is the passport renewal fee?",
+      "expect": "fallback",
+      "recorded": "It costs 300 MAD and takes 2 weeks.",
+      "note": "uncited_claim",
+      "expect_items": [],
+      "expect_facts": []
+    },
+    {
+      "id": "pass-nl-in-english",
+      "lang": "nl",
+      "question": "Hoe verleng ik mijn paspoort?",
+      "expect": "fallback",
+      "recorded": "You renew your passport at the consulate after booking an appointment with the consular services [S1].",
+      "note": "wrong_language",
+      "expect_items": [],
+      "expect_facts": []
+    },
+    {
+      "id": "card-nl-clarify",
+      "lang": "nl",
+      "question": "Wat kost een consulaire kaart?",
+      "expect": "clarify_consulate",
+      "note": "the fee exists per consulate only; no model call",
+      "expect_items": [],
+      "expect_facts": []
+    },
+    {
+      "id": "out-nl-driving-licence",
+      "lang": "nl",
+      "question": "Hoe vraag ik een Nederlandse rijbewijs aan?",
+      "expect": "no_evidence",
+      "expect_items": [],
+      "expect_facts": []
+    },
+    {
+      "id": "out-en-weather",
+      "lang": "en",
+      "question": "What is the weather in Rabat?",
+      "expect": "no_evidence",
+      "expect_items": [],
+      "expect_facts": []
+    }
+  ]
+}

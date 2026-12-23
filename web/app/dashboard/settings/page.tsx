@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { useReadySession } from "@/components/AuthGate";
+import { AIAssistantSwitch } from "@/components/AIAssistantSwitch";
 import { ApiError, api, type Consent } from "@/lib/api";
 import { isLocale, LOCALES } from "@/lib/i18n";
 import { useT } from "@/lib/locale-context";
@@ -76,6 +77,7 @@ export default function SettingsPage() {
           <span>{t("productEmails")}</span>
         </label>
       ) : null}
+      <AIAssistantSwitch tenantId={tenantId} />
     </section>
   );
 }

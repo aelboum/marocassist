@@ -22,7 +22,12 @@ logger = logging.getLogger(__name__)
 
 def run(argv: list[str] | None = None) -> int:
     try:
+        from marocassist.assistant.gateway import register_assistant_use_case  # noqa: PLC0415
+        from marocassist.config import get_ai_settings  # noqa: PLC0415
         from marocassist.jobs import CRON_JOBS, JOB_FUNCTIONS  # noqa: PLC0415 -- resolves REDIS_URL
+
+        get_ai_settings()
+        register_assistant_use_case()
     except Exception as exc:  # noqa: BLE001 -- every startup failure must exit non-zero
         configure_logging()
         logger.error("worker_startup_failed", extra={"error_type": safe_exception_type(exc)})

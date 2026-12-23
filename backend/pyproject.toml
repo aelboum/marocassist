@@ -104,6 +104,7 @@ source_modules = [
     "marocassist.copilot",
     "marocassist.privacy",
     "marocassist.knowledge",
+    "marocassist.assistant",
     "marocassist.permissions",
     "marocassist.purge",
     "marocassist.worker",
@@ -133,6 +134,7 @@ source_modules = [
     "marocassist.privacy",
     "marocassist.accounts",
     "marocassist.copilot",
+    "marocassist.assistant",
     "marocassist.knowledge.models",
     "marocassist.knowledge.reports",
     "marocassist.knowledge.content",
@@ -157,3 +159,13 @@ forbidden_modules = ["marocassist.knowledge.loader"]
 name = "Feature modules are independent of each other"
 type = "independence"
 modules = ["marocassist.accounts", "marocassist.copilot", "marocassist.knowledge"]
+
+# The assistant builds on knowledge (evidence packs, output checks), never the
+# other way round (Phase 4 architecture report section 5.1). Which assistant
+# module may import `saas_os.inference` and its `settings` is enforced by
+# tests/test_unit.py, for the reason given at the top of this section.
+[[tool.importlinter.contracts]]
+name = "Knowledge and Copilot never import the assistant"
+type = "forbidden"
+source_modules = ["marocassist.knowledge", "marocassist.copilot"]
+forbidden_modules = ["marocassist.assistant"]

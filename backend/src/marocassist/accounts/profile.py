@@ -39,11 +39,19 @@ from marocassist.accounts.workspace_settings import SUPPORTED_LOCALES, Locale
 # version; users are asked to accept it again.
 PRIVACY_NOTICE_VERSION = "2026-11-draft"
 PRODUCT_EMAILS_VERSION = "2026-11-draft"
+# Optional consent to the AI assistant (Phase 4, architecture report section
+# 5.6). Draft text, not legally reviewed (Q-P4). Granting and withdrawing it
+# go through `marocassist.assistant.consent`, which also turns the tenant's
+# SaaS-OS AI policy on and off; a new version needs a new acceptance before
+# the assistant works again.
+AI_ASSISTANT_PURPOSE = "ai_assistant"
+AI_ASSISTANT_VERSION = "2026-12-draft"
 
-ConsentPurpose = Literal["privacy_notice", "product_emails"]
+ConsentPurpose = Literal["privacy_notice", "product_emails", "ai_assistant"]
 CONSENT_VERSIONS: dict[str, str] = {
     "privacy_notice": PRIVACY_NOTICE_VERSION,
     "product_emails": PRODUCT_EMAILS_VERSION,
+    AI_ASSISTANT_PURPOSE: AI_ASSISTANT_VERSION,
 }
 # Accepting the privacy notice is required to use the service; withdrawing
 # it is done by deleting the account, not by a consent switch.
@@ -278,6 +286,21 @@ def set_consent(
         return _set_consent_in(
             session, user_id, tenant_id, purpose, granted=granted, version=version, source=source
         )
+
+
+def check_consent_change(
+    tenant_id: uuid.UUID, purpose: str, *, granted: bool, version: str
+) -> None:
+    """Refuse a change `set_consent` would refuse, without changing anything:
+    used before the AI settings calls so a doomed request changes nothing."""
+    current = CONSENT_VERSIONS.get(purpose)
+    if current is None or version != current:
+        raise ConsentRefusedError("unknown purpose or stale version")
+    if purpose in REQUIRED_PURPOSES and not granted:
+        raise ConsentRefusedError("required consent")
+    with tenant_session_scope(tenant_id) as session:
+        if _profile(session, tenant_id) is None:
+            raise NotOnboardedError
 
 
 # --- Onboarding ----------------------------------------------------------------------
